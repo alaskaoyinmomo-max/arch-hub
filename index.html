@@ -5,791 +5,1448 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Arch-Hub | Maintain</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f5f5f7; --surface: #ffffff; --surface-hover: #e8e8ed; --text: #1d1d1f; --muted: #86868b;
-    --border: #d2d2d7; --accent: #0071e3; --accent-hover: #0077ed; --success: #34c759;
-    --danger: #ff3b30; --warning: #ff9500; --radius: 18px; --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --shadow: 0 4px 24px rgba(0,0,0,0.06); --glass: rgba(255, 255, 255, 0.7);
-  }
-  body.dark-mode {
-    --bg: #000000; --surface: #1c1c1e; --surface-hover: #2c2c2e; --text: #f5f5f7; --muted: #86868b;
-    --border: #38383a; --accent: #0a84ff; --accent-hover: #409cff; --shadow: 0 4px 24px rgba(0,0,0,0.4);
-    --glass: rgba(28, 28, 30, 0.7);
-  }
-  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; transition: background 0.4s, color 0.4s; }
+:root {
+  --bg: #f5f5f7;
+  --surface: rgba(255,255,255,0.72);
+  --surface-solid: #ffffff;
+  --surface2: rgba(255,255,255,0.5);
+  --surface3: rgba(0,0,0,0.04);
+  --text: #1d1d1f;
+  --text2: #3a3a3c;
+  --muted: #86868b;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.06);
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --success: #34c759;
+  --danger: #ff3b30;
+  --warning: #ff9500;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'SF Mono', 'DM Mono', ui-monospace, monospace;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06);
+  --blur: saturate(180%) blur(20px);
+}
+body.dark {
+  --bg: #000000;
+  --surface: rgba(28,28,30,0.78);
+  --surface-solid: #1c1c1e;
+  --surface2: rgba(44,44,46,0.6);
+  --surface3: rgba(255,255,255,0.05);
+  --text: #f5f5f7;
+  --text2: #ebebf5cc;
+  --muted: #98989d;
+  --border: rgba(255,255,255,0.1);
+  --border2: rgba(255,255,255,0.06);
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; transition: background 0.4s ease, color 0.4s ease; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
-  /* ARCHITECTURE SPLASH SCREEN */
-  #splash-screen {
-    position: fixed; inset: 0; background: radial-gradient(circle at center, #0a0a0f 0%, #000000 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 99999; overflow: hidden; color: #fff; transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
-  }
-  #splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-  .splash-content { text-align: center; z-index: 2; position: relative; padding: 20px; pointer-events: none; }
-  .splash-title {
-    font-size: 3.5rem; font-weight: 800; letter-spacing: -2px; margin: 0; opacity: 0;
-    background: linear-gradient(180deg, #fff 0%, #a1a1a6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 40px rgba(255,255,255,0.2); animation: textReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
-  }
-  .splash-sub { color: var(--accent); font-size: 1rem; font-weight: 600; letter-spacing: 10px; margin-top: 15px; opacity: 0; animation: textReveal 1s 1.5s forwards; }
-  .splash-prompt { position: absolute; bottom: 40px; font-size: 0.9rem; color: var(--muted); animation: pulse 2s infinite; z-index: 2; }
-  @keyframes textReveal { 0% { opacity: 0; transform: translateY(30px) scale(0.95); filter: blur(10px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
-  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+/* ─── CINEMATIC SPLASH ──────────────────────────── */
+#splash {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; overflow: hidden;
+  transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+#splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; }
+.splash-inner { z-index: 2; text-align: center; padding: 24px; pointer-events: none; user-select: none; }
+.splash-eyebrow {
+  font-size: 0.7rem; letter-spacing: 0.22em; font-weight: 500;
+  color: rgba(255,255,255,0.35); margin-bottom: 24px; text-transform: uppercase;
+  opacity: 0; animation: sReveal 1s 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.splash-name {
+  font-size: clamp(2.8rem, 9vw, 7rem); font-weight: 700; letter-spacing: -0.045em;
+  color: #fff; line-height: 0.95; opacity: 0;
+  animation: sReveal 1.2s 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.75) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.splash-line {
+  display: block; height: 1px; width: 60px; margin: 28px auto;
+  background: rgba(255,255,255,0.15); opacity: 0;
+  animation: sReveal 0.8s 1.2s ease forwards;
+}
+.splash-sub {
+  font-size: 0.72rem; letter-spacing: 0.18em; font-weight: 400; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); opacity: 0;
+  animation: sReveal 0.8s 1.4s ease forwards, sPulse 3s 2.4s ease-in-out infinite;
+}
+.splash-hint {
+  position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+  font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.2);
+  opacity: 0; animation: sReveal 0.8s 2s ease forwards;
+  display: flex; align-items: center; gap: 8px;
+}
+.splash-hint::before, .splash-hint::after {
+  content: ''; display: block; width: 24px; height: 1px; background: rgba(255,255,255,0.15);
+}
+@keyframes sReveal { from { opacity:0; transform:translateY(16px); filter:blur(6px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes sPulse { 0%,100% { opacity:0.3; } 50% { opacity:0.7; } }
 
-  /* LOGIN */
-  #login-screen { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center; z-index: 9000; backdrop-filter: blur(20px); padding: 20px; }
-  .login-card { background: var(--surface); padding: 40px; border-radius: 24px; border: 1px solid var(--border); text-align: center; width: 100%; max-width: 400px; box-shadow: var(--shadow); }
-  .login-card h2 { margin-top: 0; font-weight: 700; letter-spacing: -1px; }
-  .login-card input { width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1.2rem; text-align: center; margin: 20px 0; background: var(--bg); color: var(--text); letter-spacing: 5px; font-family: monospace; }
-  .login-card input:focus { outline: none; border-color: var(--accent); }
-  .login-card button { width: 100%; padding: 16px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-  #loginError { color: var(--danger); font-size: 0.85rem; margin-top: 15px; font-weight: 500; }
+/* ─── LOGIN ────────────────────────────────────── */
+#login {
+  position: fixed; inset: 0; z-index: 9000;
+  display: none; align-items: center; justify-content: center;
+  background: var(--bg); padding: 20px;
+}
+.login-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 48px 44px; width: 100%; max-width: 360px;
+  box-shadow: var(--shadow-lg); text-align: center;
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  animation: sReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.login-logo { font-size: 2rem; margin-bottom: 20px; }
+.login-card h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.025em; }
+.login-card p { color: var(--muted); font-size: 0.82rem; margin-bottom: 28px; }
+.login-card input {
+  width: 100%; padding: 15px 18px; border: 1px solid var(--border);
+  border-radius: 13px; background: var(--surface3); color: var(--text);
+  font-family: var(--mono); font-size: 1.3rem; letter-spacing: 0.25em; text-align: center;
+  margin-bottom: 14px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.login-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,113,227,0.12); }
+.login-card button {
+  width: 100%; padding: 15px; background: var(--accent); color: #fff; border: none;
+  border-radius: 13px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: var(--font);
+  transition: background 0.15s, transform 0.1s; letter-spacing: -0.01em;
+}
+.login-card button:hover { background: var(--accent-hover); }
+.login-card button:active { transform: scale(0.98); }
+#loginErr { color: var(--danger); font-size: 0.78rem; margin-top: 12px; }
 
-  /* APP UI */
-  #app-content { display: none; animation: fadeInApp 0.6s ease; }
-  @keyframes fadeInApp { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: var(--glass); backdrop-filter: saturate(180%) blur(20px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 15px; }
-  header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; flex: 1; }
-  .header-actions { display: flex; gap: 15px; align-items: center; }
-  
-  /* WEEKLY PROGRESS BAR */
-  .progress-container { width: 100%; max-width: 300px; margin-right: 20px; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-  .progress-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #409cff); width: 0%; transition: width 1s ease-in-out; border-radius: 4px; }
+/* ─── BUBBLE OVERLAY ───────────────────────────── */
+#bubble-overlay {
+  position: fixed; inset: 0; z-index: 10000;
+  background: #000; display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+}
+#bubble-canvas { width: 100%; height: 72vh; max-width: 900px; }
+#bubble-title { color: #fff; font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 700; letter-spacing: -0.04em; margin-bottom: 4px; z-index: 2; }
+#bubble-sub { color: rgba(255,255,255,0.3); font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.15em; margin-bottom: 20px; text-transform: uppercase; }
+.close-bubble {
+  position: absolute; top: 28px; right: 28px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.7); width: 42px; height: 42px; border-radius: 50%;
+  font-size: 1rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.close-bubble:hover { background: rgba(255,255,255,0.14); transform: rotate(90deg); }
 
-  .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-  .icon-btn:active { transform: scale(0.9); }
+/* ─── APP SHELL ────────────────────────────────── */
+#app { display: none; }
 
-  .tabs { display: flex; gap: 10px; padding: 20px 40px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { background: transparent; border: none; color: var(--muted); padding: 10px 20px; font-size: 1rem; font-weight: 600; border-radius: 12px; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit; }
-  .tab.active { background: var(--text); color: var(--bg); font-weight: 700; }
+header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 40px; height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.logo { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.03em; flex: 1; }
+.logo span { color: var(--accent); }
+.hdr-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.75rem;
+  font-family: var(--mono); color: var(--muted); letter-spacing: 0.01em;
+}
+.hdr-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex-shrink:0; }
+.icon-btn {
+  background: var(--surface3); border: 1px solid var(--border);
+  color: var(--text); width: 36px; height: 36px; border-radius: 50%;
+  cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s; flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--border); }
 
-  main { max-width: 1200px; margin: 0 auto; padding: 40px; }
-  @media (max-width: 768px) { header, .tabs, main { padding-left: 20px; padding-right: 20px; } .splash-title { font-size: 2.2rem; } .progress-container { display: none; } }
+/* ─── NAV TABS ─────────────────────────────────── */
+.tab-bar {
+  display: flex; gap: 2px; padding: 10px 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab {
+  background: transparent; border: none; color: var(--muted);
+  padding: 7px 16px; font-size: 0.84rem; font-weight: 500;
+  border-radius: 8px; cursor: pointer; white-space: nowrap;
+  font-family: var(--font); transition: color 0.15s, background 0.15s;
+  letter-spacing: -0.01em;
+}
+.tab.active { background: var(--text); color: var(--bg); font-weight: 600; }
+.tab:not(.active):hover { color: var(--text); background: var(--surface3); }
 
-  .view { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  .view.active { display: block; }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+/* ─── MAIN LAYOUT ──────────────────────────────── */
+main { max-width: 1080px; margin: 0 auto; padding: 36px 40px 80px; }
+@media (max-width: 768px) {
+  header, .tab-bar, main { padding-left: 20px; padding-right: 20px; }
+  .hdr-pill { display: none; }
+  header { height: 52px; }
+}
+.view { display: none; animation: viewIn 0.4s cubic-bezier(0.16,1,0.3,1); }
+.view.active { display: block; }
+@keyframes viewIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; margin-bottom: 24px; box-shadow: var(--shadow); }
+/* ─── CARDS ─────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 30px; margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.card-title { font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 22px; color: var(--text); }
+.card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 680px) { .card-row { grid-template-columns: 1fr; } }
 
-  .timetable { width: 100%; border-collapse: separate; border-spacing: 0 12px; overflow-x: auto; display: block; white-space: nowrap; }
-  .timetable th { text-align: left; padding: 0 15px 10px; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-  .timetable td { background: var(--bg); padding: 20px 15px; border-radius: 14px; border: 1px solid var(--border); }
-  .slot { color: var(--accent); font-weight: 600; cursor: pointer; padding: 5px 10px; border-radius: 8px; display: inline-block; transition: 0.2s; }
-  .slot:hover { background: rgba(0, 113, 227, 0.1); }
+/* ─── DASHBOARD OVERVIEW ───────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 22px 20px;
+  box-shadow: var(--shadow-xs);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  transition: box-shadow 0.2s;
+}
+.stat-box:hover { box-shadow: var(--shadow); }
+.stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-bottom: 8px; letter-spacing: 0.01em; }
+.stat-value { font-size: 2rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
 
-  .milestone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 768px) { .milestone-grid { grid-template-columns: 1fr; } }
-  .form-control { width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text); margin-bottom: 12px; font-family: inherit; font-size: 1rem; }
-  .milestone-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
-  .milestone-item.exam { border-left: 4px solid var(--danger); }
-  .milestone-item.assignment { border-left: 4px solid var(--warning); }
+/* ─── DONUT CHART ──────────────────────────────── */
+.chart-wrap { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+#donutCanvas { flex-shrink: 0; }
+.legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.legend-name { flex: 1; font-weight: 500; }
+.legend-val { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
 
-  .upload-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 30px; text-align: center; cursor: pointer; background: var(--bg); margin-bottom: 20px; transition: 0.2s; }
-  .upload-zone:active { border-color: var(--accent); background: rgba(0, 113, 227, 0.05); }
-  .file-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-  .file-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
-  
-  .btn { background: var(--accent); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; font-family: inherit; transition: transform 0.1s; }
-  .btn:active { transform: scale(0.95); }
-  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  .btn.danger { background: var(--danger); color: white; }
+/* ─── SEMESTER PROGRESS ────────────────────────── */
+.progress-block { margin-bottom: 20px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em; }
+.progress-track { height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
 
-  .recorder-container { display: flex; align-items: center; gap: 15px; background: var(--bg); padding: 15px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
-  .record-btn { width: 50px; height: 50px; border-radius: 50%; border: none; background: var(--danger); color: white; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-  .record-btn.recording { animation: pulse 1.5s infinite; background: #ff453a; }
+/* ─── TIMETABLE ────────────────────────────────── */
+.timetable-wrap { overflow-x: auto; }
+.timetable { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 540px; }
+.timetable thead th {
+  text-align: left; padding: 0 14px 14px; color: var(--muted);
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.03em; border-bottom: 1px solid var(--border2);
+}
+.timetable tbody td { padding: 14px; border-bottom: 1px solid var(--border2); font-size: 0.875rem; vertical-align: top; }
+.timetable tbody tr:last-child td { border-bottom: none; }
+.timetable tbody tr:hover td { background: var(--surface3); }
+.timetable tbody td:first-child { color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; letter-spacing: 0.03em; }
+.slot {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--accent); font-weight: 600; font-size: 0.8rem;
+  cursor: pointer; padding: 6px 12px; border-radius: 980px;
+  border: 1px solid rgba(0,113,227,0.18); background: rgba(0,113,227,0.07);
+  transition: all 0.15s; margin: 2px 0; letter-spacing: -0.01em;
+}
+.slot:hover { background: rgba(0,113,227,0.14); border-color: rgba(0,113,227,0.35); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,113,227,0.15); }
 
-  /* APPLE GLASS BUBBLE MAP */
-  #bubble-overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #0a0a0f 0%, #000000 100%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
-  #bubble-title { color: #fff; font-size: 2.5rem; margin-bottom: 5px; z-index: 2; font-weight: 700; letter-spacing: -1px; }
-  #bubble-canvas { width: 100%; height: 75vh; max-width: 1000px; z-index: 2; }
-  .close-bubble { position: absolute; top: 40px; right: 40px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
-  .close-bubble:hover { background: rgba(255,255,255,0.2); transform: scale(1.1) rotate(90deg); }
+/* ─── MILESTONES ───────────────────────────────── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.01em; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 12px 16px; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--surface3); color: var(--text);
+  font-family: var(--font); font-size: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0,113,227,0.1);
+}
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.ms-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface3);
+  border: 1px solid var(--border2); margin-bottom: 10px;
+  transition: background 0.15s;
+}
+.ms-item:hover { background: var(--border2); }
+.ms-pill {
+  font-size: 0.65rem; font-weight: 700; padding: 3px 8px;
+  border-radius: 999px; white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+  font-family: var(--mono);
+}
+.ms-pill.exam { background: rgba(192,57,43,0.12); color: var(--danger); }
+.ms-pill.assignment { background: rgba(212,134,10,0.12); color: var(--warning); }
+.ms-info { flex: 1; min-width: 0; }
+.ms-course { font-size: 0.75rem; color: var(--accent); font-weight: 600; }
+.ms-desc { font-weight: 500; font-size: 0.9rem; margin: 2px 0; }
+.ms-date { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+.ms-days { font-size: 0.75rem; font-weight: 600; }
+.ms-days.overdue { color: var(--danger); }
+.ms-days.soon { color: var(--warning); }
+.ms-days.ok { color: var(--success); }
 
-  #toast { position: fixed; bottom: 40px; left: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 16px 32px; border-radius: 999px; font-weight: 600; opacity: 0; transition: all 0.4s; z-index: 10001; transform: translateX(-50%) translateY(20px); box-shadow: 0 10px 40px rgba(0,0,0,0.2); text-align: center; width: max-content; max-width: 90vw; }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ─── STUDIO TRACKER ───────────────────────────── */
+.studio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.studio-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; cursor: pointer;
+  transition: all 0.2s; box-shadow: var(--shadow-xs);
+}
+.studio-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: rgba(0,113,227,0.3); }
+.studio-phase {
+  display: inline-flex; font-size: 0.65rem; font-weight: 700;
+  padding: 3px 8px; border-radius: 999px; margin-bottom: 10px;
+  font-family: var(--mono);
+}
+.phase-concept { background: rgba(42,95,212,0.1); color: var(--accent); }
+.phase-dev { background: rgba(212,134,10,0.1); color: var(--warning); }
+.phase-final { background: rgba(45,122,79,0.1); color: var(--success); }
+.phase-crit { background: rgba(192,57,43,0.1); color: var(--danger); }
+.studio-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+.studio-course { font-size: 0.75rem; color: var(--muted); margin-bottom: 14px; }
+.studio-progress-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.studio-progress-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+
+/* ─── GPA TRACKER ──────────────────────────────── */
+.gpa-display { text-align: center; padding: 24px 0; }
+.gpa-number { font-size: 4rem; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+.gpa-label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.grade-table { width: 100%; border-collapse: collapse; }
+.grade-table th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--muted); padding: 0 12px 10px; }
+.grade-table td { padding: 10px 12px; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.grade-input { width: 60px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 0.85rem; text-align: center; }
+.grade-input:focus { outline: none; border-color: var(--accent); }
+.grade-letter { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; }
+
+/* ─── NOTES & MEDIA ────────────────────────────── */
+.recorder-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; }
+.rec-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
+.rec-btn.recording { animation: pulse 1.5s infinite; }
+.rec-status { font-weight: 500; font-size: 0.875rem; }
+.rec-timer { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+
+.upload-zone {
+  border: 1.5px dashed var(--border); border-radius: var(--radius);
+  padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s;
+  background: var(--surface3);
+}
+.upload-zone:hover { border-color: var(--accent); background: rgba(0,113,227,0.04); transform: scale(1.005); }
+.upload-icon { font-size: 2rem; margin-bottom: 8px; }
+.upload-label { font-weight: 500; font-size: 0.9rem; }
+.upload-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 16px; }
+.file-card {
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 16px;
+  transition: all 0.15s;
+}
+.file-card:hover { box-shadow: var(--shadow-sm); border-color: var(--border); }
+.file-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.file-name { font-weight: 500; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+.file-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* ─── REVIEW ───────────────────────────────────── */
+.review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-xs); transition: box-shadow 0.2s; }
+.review-card:hover { box-shadow: var(--shadow); }
+.review-code { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+.review-name { font-weight: 600; margin-bottom: 12px; font-size: 0.95rem; }
+.review-status { font-size: 0.8rem; font-weight: 600; margin-bottom: 14px; }
+.review-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 14px; }
+.review-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.6s; }
+
+/* ─── NLM SECTION ──────────────────────────────── */
+.nlm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 600px) { .nlm-grid { grid-template-columns: 1fr; } }
+.nlm-step { font-family: var(--mono); font-size: 0.65rem; color: var(--accent); font-weight: 700; margin-bottom: 8px; letter-spacing: 0.05em; }
+
+/* ─── NOTES LIST ───────────────────────────────── */
+.note-item {
+  border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 10px;
+  border: 1px solid var(--border2); border-left-width: 3px;
+  background: var(--surface3); transition: background 0.15s;
+}
+.note-item:hover { background: var(--border2); }
+.note-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.note-course { font-size: 0.72rem; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+.note-date { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+.note-body { font-size: 0.875rem; white-space: pre-wrap; line-height: 1.6; }
+.note-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; transition: color 0.15s; }
+.note-del:hover { color: var(--danger); }
+
+/* ─── BUTTONS ──────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px; border-radius: 980px; border: none;
+  font-family: var(--font); font-size: 0.875rem; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost {
+  background: var(--surface3); border: 1px solid var(--border); color: var(--text);
+}
+.btn-ghost:hover { background: var(--border); }
+.btn-danger { background: var(--danger); color: #fff; border-radius: 980px; }
+.btn-sm { padding: 7px 14px; font-size: 0.78rem; }
+.btn:active { transform: scale(0.97); opacity: 0.85; }
+
+/* ─── TOAST ────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(0,0,0,0.75); color: #fff;
+  padding: 11px 22px; border-radius: 999px;
+  font-size: 0.84rem; font-weight: 500;
+  opacity: 0; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); z-index: 99998;
+  pointer-events: none; white-space: nowrap;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  letter-spacing: -0.01em;
+}
+body.dark #toast { background: rgba(255,255,255,0.15); }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── SECTION HEADER ───────────────────────────── */
+.sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.sec-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+.sec-hint { font-size: 0.78rem; color: var(--muted); }
+
+/* ─── EMPTY STATE ──────────────────────────────── */
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 0.875rem; }
+.empty-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+
+/* ─── MODAL / DIALOG ───────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.modal-card { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 22px; padding: 36px 32px; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); animation: viewIn 0.4s cubic-bezier(0.16,1,0.3,1); }
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 24px; letter-spacing: -0.02em; }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+/* ─── BLUEPRINT GRID BACKGROUND ON NOTES ──────── */
+.blueprint-bg {
+  background-image:
+    linear-gradient(rgba(42,95,212,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42,95,212,0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ─── AUDIO MEMO ───────────────────────────────── */
+.memo-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 10px;
+}
+.memo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.memo-course-label { font-size: 0.75rem; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+.memo-date-label { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+audio { width: 100%; height: 36px; }
 </style>
 </head>
 <body>
 
-<div id="splash-screen" onclick="startApp()">
+<!-- SPLASH -->
+<div id="splash" onclick="startApp()">
   <canvas id="splash-canvas"></canvas>
-  <div class="splash-content">
-    <h1 class="splash-title">WELCOME BACK, MAINTAIN.</h1>
-    <div class="splash-sub">ARCH-HUB OS</div>
+  <div class="splash-inner">
+    <div class="splash-eyebrow">Abubakar Tafawa Balewa University of Technology</div>
+    <h1 class="splash-name">Arch-Hub</h1>
+    <span class="splash-line"></span>
+    <div class="splash-sub">Your personal academic operating system</div>
   </div>
-  <div class="splash-prompt">Click anywhere to enter</div>
+  <div class="splash-hint">Click anywhere to enter</div>
 </div>
 
-<div id="login-screen">
+<!-- LOGIN -->
+<div id="login">
   <div class="login-card">
-    <h2>Secure Access</h2>
-    <p style="color: var(--muted); margin-bottom: 20px;">Enter clearance code.</p>
-    <input type="password" id="passwordInput" placeholder="••••••••" onkeypress="handleKeyPress(event)">
-    <button onclick="checkPassword()">Authenticate</button>
-    <div id="loginError"></div>
+    <div class="login-logo">◈</div>
+    <h2>Welcome back, Maintain.</h2>
+    <p>Enter your clearance code to continue.</p>
+    <input type="password" id="pwInput" placeholder="· · · · · · · ·" onkeypress="if(event.key==='Enter')checkPw()">
+    <button onclick="checkPw()">Enter Hub</button>
+    <div id="loginErr"></div>
   </div>
 </div>
 
+<!-- BUBBLE MAP -->
 <div id="bubble-overlay">
-  <button class="close-bubble" onclick="closeBubbleMap()">✕</button>
-  <h2 id="bubble-title">COURSE</h2>
+  <button class="close-bubble" onclick="closeBubble()">✕</button>
+  <h2 id="bubble-title"></h2>
+  <div id="bubble-sub"></div>
   <canvas id="bubble-canvas"></canvas>
 </div>
 
-<div id="app-content">
-  <header>
-    <h1>Arch-Hub</h1>
-    <div class="progress-container" id="progressContainer">
-      <span>Semester</span>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <span id="progressText">0%</span>
+<!-- STUDIO MODAL -->
+<div class="modal-backdrop" id="studioModal">
+  <div class="modal-card">
+    <div class="modal-title" id="studioModalTitle">New Studio Project</div>
+    <div class="field"><label>Project Title</label><input id="sTitle" class="field input" placeholder="e.g., Residential Complex — Site Analysis"></div>
+    <div class="field"><label>Course</label><select id="sCourse"></select></div>
+    <div class="field"><label>Phase</label>
+      <select id="sPhase">
+        <option value="concept">Concept Development</option>
+        <option value="dev">Design Development</option>
+        <option value="final">Final Production</option>
+        <option value="crit">Presentation / Crit</option>
+      </select>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="themeToggle">🌙</button>
-      <button class="icon-btn" onclick="logout()">🔒</button>
+    <div class="field"><label>Progress (0–100)</label><input type="number" id="sProgress" placeholder="0" min="0" max="100"></div>
+    <div class="field"><label>Notes</label><textarea id="sNotes" placeholder="Brief notes on status, blockers, next steps…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeStudioModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudioProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="logo">Arch<span>-Hub</span></div>
+    <div class="hdr-pill"><div class="dot"></div><span>Maintain · AATU Arch</span></div>
+    <div style="display:flex;gap:8px;margin-left:auto;">
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="logout()" title="Lock">🔒</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-view="timetable">Timetable</button>
-    <button class="tab" data-view="milestones">Milestones</button>
+  <nav class="tab-bar">
+    <button class="tab active" data-view="overview">Overview</button>
+    <button class="tab" data-view="timetable">Timetable</button>
+    <button class="tab" data-view="milestones">Deadlines</button>
+    <button class="tab" data-view="studio">Studio</button>
     <button class="tab" data-view="notes">Notes & Media</button>
+    <button class="tab" data-view="grades">Grades</button>
     <button class="tab" data-view="review">Review</button>
   </nav>
 
   <main>
-    <section id="view-timetable" class="view active">
+
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">Semester</div><div class="stat-value" id="semPct">—</div><div class="stat-sub">weeks elapsed</div></div>
+        <div class="stat-box"><div class="stat-label">Upcoming Deadline</div><div class="stat-value" id="nextDeadlineVal" style="font-size:1.1rem;line-height:1.4;">—</div><div class="stat-sub" id="nextDeadlineSub"></div></div>
+        <div class="stat-box"><div class="stat-label">Notes Saved</div><div class="stat-value" id="noteCount">—</div><div class="stat-sub">across all courses</div></div>
+        <div class="stat-box"><div class="stat-label">Files Uploaded</div><div class="stat-value" id="fileCount">—</div><div class="stat-sub">docs & audio</div></div>
+      </div>
+
       <div class="card">
-        <h2>Weekly Schedule</h2>
-        <p style="color: var(--muted); margin-bottom: 20px;">Click any course to launch its interactive knowledge graph.</p>
-        <table class="timetable">
-          <thead><tr><th>Day</th><th>8:00–10:00 AM</th><th>10:00–12:00 PM</th><th>2:00–4:00 PM</th></tr></thead>
-          <tbody>
-            <tr><td>Monday</td><td><span class="slot" onclick="openBubbleMap('GST 111')">GST 111</span></td><td><span class="slot" onclick="openBubbleMap('MTH 101')">MTH 101</span></td><td><span class="slot" onclick="openBubbleMap('AATU-ARC 103')">AATU-ARC 103</span></td></tr>
-            <tr><td>Tuesday</td><td><span class="slot" onclick="openBubbleMap('PHY 101')">PHY 101</span></td><td><span class="slot" onclick="openBubbleMap('FAA 103')">FAA 103</span><br><span class="slot" onclick="openBubbleMap('AATU ESM 103')">AATU ESM 103</span><br><span class="slot" onclick="openBubbleMap('AATU-QTS 109')">AATU-QTS 109</span></td><td><span class="slot" onclick="openBubbleMap('ARC 101')">ARC 101</span></td></tr>
-            <tr><td>Wednesday</td><td>—</td><td>—</td><td><span class="slot" onclick="openBubbleMap('AATU-COM 101')">AATU-COM 101</span></td></tr>
-            <tr><td>Thursday</td><td><span class="slot" onclick="openBubbleMap('FAA 121')">FAA 121</span></td><td>—</td><td>—</td></tr>
-            <tr><td>Friday</td><td>—</td><td>—</td><td>—</td></tr>
-          </tbody>
-        </table>
+        <div class="sec-header">
+          <div class="sec-title">Semester Progress</div>
+          <div class="sec-hint" id="semDaysLeft"></div>
+        </div>
+        <div class="progress-block">
+          <div class="progress-label"><span>Week 1</span><span id="semPctLabel">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="semBar" style="width:0%"></div></div>
+        </div>
+        <div class="chart-wrap" style="margin-top:28px;">
+          <canvas id="donutCanvas" width="180" height="180"></canvas>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-header"><div class="sec-title">Due This Week</div></div>
+        <div id="weekDeadlines"><div class="empty"><div class="empty-icon">📋</div>No deadlines this week.</div></div>
       </div>
     </section>
 
+    <!-- TIMETABLE -->
+    <section id="view-timetable" class="view">
+      <div class="card">
+        <div class="sec-header">
+          <div class="sec-title">Weekly Schedule</div>
+          <div class="sec-hint">Click a course to open its knowledge graph</div>
+        </div>
+        <div class="timetable-wrap">
+          <table class="timetable">
+            <thead><tr><th>Day</th><th>8:00–10:00</th><th>10:00–12:00</th><th>14:00–16:00</th></tr></thead>
+            <tbody>
+              <tr><td>Mon</td><td><span class="slot" onclick="openBubble('GST 111')">GST 111</span></td><td><span class="slot" onclick="openBubble('MTH 101')">MTH 101</span></td><td><span class="slot" onclick="openBubble('AATU-ARC 103')">AATU-ARC 103</span></td></tr>
+              <tr><td>Tue</td><td><span class="slot" onclick="openBubble('PHY 101')">PHY 101</span></td><td><span class="slot" onclick="openBubble('FAA 103')">FAA 103</span><br><span class="slot" onclick="openBubble('AATU ESM 103')">AATU ESM 103</span><br><span class="slot" onclick="openBubble('AATU-QTS 109')">AATU-QTS 109</span></td><td><span class="slot" onclick="openBubble('ARC 101')">ARC 101</span></td></tr>
+              <tr><td>Wed</td><td>—</td><td>—</td><td><span class="slot" onclick="openBubble('AATU-COM 101')">AATU-COM 101</span></td></tr>
+              <tr><td>Thu</td><td><span class="slot" onclick="openBubble('FAA 121')">FAA 121</span></td><td>—</td><td>—</td></tr>
+              <tr><td>Fri</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONES -->
     <section id="view-milestones" class="view">
-      <div class="card">
-        <h2>Milestones</h2>
-        <div class="milestone-grid">
-          <div>
-            <h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Add New</h3>
-            <select id="milestoneCourse" class="form-control"></select>
-            <select id="milestoneType" class="form-control"><option value="assignment">Assignment</option><option value="exam">Exam / Test</option></select>
-            <input type="text" id="milestoneDesc" class="form-control" placeholder="Description (e.g., Midterm exam)">
-            <input type="date" id="milestoneDate" class="form-control">
-            <button class="btn" onclick="addMilestone()" style="width: 100%;">Add Milestone</button>
+      <div class="card-row">
+        <div class="card">
+          <div class="card-title">Add Deadline</div>
+          <div class="field"><label>Course</label><select id="msCourse" class="field select"></select></div>
+          <div class="form-row">
+            <div class="field"><label>Type</label><select id="msType"><option value="assignment">Assignment</option><option value="exam">Exam / Test</option></select></div>
+            <div class="field"><label>Due Date</label><input type="date" id="msDate"></div>
           </div>
-          <div id="milestoneList">
-            <h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3>
-            <p style="color:var(--muted);">Loading...</p>
-          </div>
+          <div class="field"><label>Description</label><input type="text" id="msDesc" placeholder="e.g., Midterm exam — Building Tech"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="addMilestone()">Add Deadline</button>
+        </div>
+        <div class="card">
+          <div class="sec-header"><div class="sec-title">Upcoming</div><button class="btn btn-ghost btn-sm" onclick="loadMilestones()">↻ Refresh</button></div>
+          <div id="msList"><div class="empty"><div class="empty-icon">📅</div>Loading…</div></div>
         </div>
       </div>
     </section>
 
-    <section id="view-notes" class="view">
+    <!-- STUDIO -->
+    <section id="view-studio" class="view">
       <div class="card">
-        <h2>Voice Memos</h2>
-        <select id="memoCourseSelect" class="form-control" style="max-width: 300px;"></select>
-        <div class="recorder-container">
-          <button id="recordBtn" class="record-btn">🎤</button>
-          <div style="flex: 1;">
-            <div id="recordStatus" style="font-weight: 600;">Ready to record</div>
-            <div id="recordTimer" style="font-family: monospace; color: var(--muted);">00:00</div>
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Studio Projects</div>
+            <div class="sec-hint">Track drawings, models, crits, and submissions</div>
           </div>
-          <button id="stopRecordBtn" class="btn danger" style="display: none;">Stop & Save</button>
+          <button class="btn btn-primary" onclick="openStudioModal()">+ New Project</button>
         </div>
-        <div class="file-list" id="memoList"></div>
+        <div class="studio-grid" id="studioGrid">
+          <div class="empty" style="grid-column:1/-1"><div class="empty-icon">✏️</div>No studio projects yet. Start one above.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES & MEDIA -->
+    <section id="view-notes" class="view blueprint-bg">
+      <!-- VOICE -->
+      <div class="card">
+        <div class="card-title">Voice Memos</div>
+        <div class="field" style="max-width:280px"><label>Course</label><select id="memoCourse"></select></div>
+        <div class="recorder-row">
+          <button id="recBtn" class="rec-btn">🎤</button>
+          <div>
+            <div class="rec-status" id="recStatus">Ready to record</div>
+            <div class="rec-timer" id="recTimer">00:00</div>
+          </div>
+          <button id="stopBtn" class="btn btn-danger btn-sm" style="display:none;">Stop & Save</button>
+        </div>
+        <div id="memoList"></div>
       </div>
 
+      <!-- FILES -->
       <div class="card">
-        <h2>File Vault (PDFs & Images)</h2>
-        <select id="fileCourseSelect" class="form-control" style="max-width: 300px;"></select>
+        <div class="card-title">File Vault</div>
+        <div class="field" style="max-width:280px"><label>Course</label><select id="fileCourse"></select></div>
         <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
-          <div style="font-size: 2rem; margin-bottom: 10px;">📁</div>
-          <div style="font-weight: 600;">Upload Images or PDFs</div>
+          <div class="upload-icon">📁</div>
+          <div class="upload-label">Drop files here or click to browse</div>
+          <div class="upload-hint">PDFs, images — stored to Supabase</div>
         </div>
-        <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display: none;">
-        <div class="file-list" id="fileList"></div>
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display:none">
+        <div class="file-grid" id="fileList"></div>
       </div>
 
-      <div class="card" style="border: 2px solid var(--accent);">
-        <h2>NotebookLM Loop</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <!-- NOTEBOOKLM -->
+      <div class="card" style="border-color: rgba(42,95,212,0.3);">
+        <div class="card-title">NotebookLM Loop</div>
+        <div class="nlm-grid">
           <div>
-            <h3 style="font-size: 1rem;">1. Export Data</h3>
-            <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">Downloads a text file with all notes, and direct links to your PDFs/Audio.</p>
-            <button class="btn" id="exportNlmBtn" style="width: 100%;">Export All Data</button>
+            <div class="nlm-step">01 — EXPORT</div>
+            <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">Download all notes + file links as a text file, ready to paste into NotebookLM.</p>
+            <button class="btn btn-primary" id="exportBtn" style="width:100%">Export All Data</button>
           </div>
           <div>
-            <h3 style="font-size: 1rem;">2. Import AI Result</h3>
-            <select id="courseSelectNlm" class="form-control"></select>
-            <textarea id="nlmOutput" class="form-control" placeholder="Paste AI output here..." style="min-height: 80px;"></textarea>
-            <button class="btn ghost" onclick="importNlmText()" style="width: 100%;">Save AI Output</button>
+            <div class="nlm-step">02 — IMPORT AI OUTPUT</div>
+            <div class="field"><label>Course</label><select id="nlmCourse"></select></div>
+            <div class="field"><label>Paste AI Output</label><textarea id="nlmText" placeholder="Paste study guide, flashcards, or summary here…"></textarea></div>
+            <button class="btn btn-ghost" onclick="importNlm()" style="width:100%">Save to Notes</button>
           </div>
         </div>
       </div>
 
+      <!-- TEXT NOTES -->
       <div class="card">
-        <h2>Text Notes</h2>
-        <select id="courseSelect" class="form-control" style="max-width: 300px;"></select>
-        <textarea id="noteContent" class="form-control" style="min-height: 100px;" placeholder="Type note..."></textarea>
-        <button class="btn" id="saveNoteBtn">Save Note</button>
-        <div id="notesList" style="margin-top: 20px;"></div>
+        <div class="card-title">Text Notes</div>
+        <div class="form-row">
+          <div class="field"><label>Course</label><select id="noteCourse"></select></div>
+          <div></div>
+        </div>
+        <div class="field"><label>Note</label><textarea id="noteText" placeholder="Type your note, key term, or idea…"></textarea></div>
+        <button class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+        <div id="notesList" style="margin-top:24px;"></div>
       </div>
     </section>
 
+    <!-- GRADES -->
+    <section id="view-grades" class="view">
+      <div class="card-row">
+        <div class="card" style="text-align:center;">
+          <div class="card-title">Current GPA</div>
+          <div class="gpa-display">
+            <div class="gpa-number" id="gpaValue">—</div>
+            <div class="gpa-label">out of 5.0 · CGPA</div>
+          </div>
+          <div id="gpaClass" style="font-size:0.85rem;color:var(--muted);margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Enter Scores</div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Enter your score (0–100) for each course. GPA updates automatically using AATU's 5-point scale.</p>
+          <table class="grade-table">
+            <thead><tr><th>Course</th><th style="text-align:center;">Score</th><th style="text-align:center;">Grade</th><th style="text-align:center;">Points</th></tr></thead>
+            <tbody id="gradeRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW -->
     <section id="view-review" class="view">
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="margin: 0;">Spaced Repetition</h2>
-            <button class="btn ghost" onclick="undoLastReview()" style="font-size: 0.85rem;">↩ Undo Last Review</button>
+        <div class="sec-header">
+          <div class="sec-title">Spaced Repetition</div>
+          <button class="btn btn-ghost btn-sm" onclick="undoReview()">↩ Undo</button>
         </div>
-        <div id="reviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
+        <div class="review-grid" id="reviewGrid"></div>
       </div>
     </section>
+
   </main>
 </div>
 
 <div id="toast"></div>
 
 <script>
-/* ================= ARCHITECTURE SPLASH ANIMATION & SOUND ================= */
-const canvas = document.getElementById('splash-canvas');
-const ctx = canvas.getContext('2d');
-let width, height;
-let isSplashActive = true;
+/* ══════════════════════════════════════════════════
+   CINEMATIC SPLASH — AURORA + GRID
+══════════════════════════════════════════════════ */
+const splashCanvas = document.getElementById('splash-canvas');
+const sc = splashCanvas.getContext('2d');
+let sw, sh, splashAlive = true, frame = 0;
 
-function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-window.addEventListener('resize', resize);
-resize();
+function resizeSplash() { sw = splashCanvas.width = innerWidth; sh = splashCanvas.height = innerHeight; }
+window.addEventListener('resize', resizeSplash); resizeSplash();
 
-let nodes = [];
-let buildings = [];
-let audioPlayed = false;
+// Grid lines that draw themselves in
+const GRID = 28;
+let gridAlpha = 0;
 
-for (let i = 0; i < 3; i++) {
-    let bx = width/2 + (i-1) * 120, bw = 80 - Math.abs(i-1)*20, bh = 200 + Math.random()*150;
-    buildings.push({ x: bx, y: height/2 + 100, w: bw, h: bh, points: [ {x: bx - bw/2, y: height/2 + 100}, {x: bx + bw/2, y: height/2 + 100}, {x: bx - bw/2, y: height/2 + 100 - bh}, {x: bx + bw/2, y: height/2 + 100 - bh}, {x: bx, y: height/2 + 100 - bh - 50} ] });
-}
-for (let i = 0; i < 80; i++) nodes.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 1, vy: (Math.random() - 0.5) * 1, r: Math.random() * 2 + 1 });
+// Floating orbs (aurora blobs)
+const orbs = [
+  { x: 0.3, y: 0.4, r: 0.35, hue: 220, vx: 0.0003, vy: 0.0002 },
+  { x: 0.7, y: 0.5, r: 0.3,  hue: 260, vx: -0.0002, vy: 0.0003 },
+  { x: 0.5, y: 0.8, r: 0.28, hue: 200, vx: 0.0001, vy: -0.0002 }
+];
 
-function playCinematicSound() {
-    if (audioPlayed) return;
-    audioPlayed = true;
-    try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1.5);
-        gain.gain.setValueAtTime(0.8, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
-        const osc2 = audioCtx.createOscillator(), gain2 = audioCtx.createGain();
-        osc2.type = 'triangle'; osc2.frequency.setValueAtTime(800, audioCtx.currentTime); osc2.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.5);
-        gain2.gain.setValueAtTime(0.1, audioCtx.currentTime); gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc2.connect(gain2); gain2.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 2); osc2.start(); osc2.stop(audioCtx.currentTime + 1);
-    } catch(e) {}
-}
+// Particle field
+const pts = Array.from({length:50}, ()=>({
+  x:Math.random(), y:Math.random(),
+  vx:(Math.random()-.5)*0.0003, vy:(Math.random()-.5)*0.0003,
+  r:Math.random()*1.2+.3, a:Math.random()*0.5+0.1
+}));
 
 function animateSplash() {
-  if(!isSplashActive) return;
-  ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(10, 132, 255, 0.4)'; ctx.lineWidth = 1.5;
-  buildings.forEach(b => {
-      ctx.beginPath(); ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[1].x, b.points[1].y);
-      ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[2].x, b.points[2].y); ctx.moveTo(b.points[1].x, b.points[1].y); ctx.lineTo(b.points[3].x, b.points[3].y);
-      ctx.moveTo(b.points[2].x, b.points[2].y); ctx.lineTo(b.points[4].x, b.points[4].y); ctx.lineTo(b.points[3].x, b.points[3].y);
-      ctx.moveTo(b.points[0].x, b.points[0].y - b.h/2); ctx.lineTo(b.points[1].x, b.points[1].y - b.h/2); ctx.stroke();
+  if (!splashAlive) return;
+  frame++;
+  sc.clearRect(0, 0, sw, sh);
+
+  // Aurora orbs
+  orbs.forEach(o => {
+    o.x += o.vx; o.y += o.vy;
+    if(o.x<0||o.x>1) o.vx*=-1; if(o.y<0||o.y>1) o.vy*=-1;
+    const grd = sc.createRadialGradient(o.x*sw, o.y*sh, 0, o.x*sw, o.y*sh, o.r*Math.min(sw,sh));
+    grd.addColorStop(0, `hsla(${o.hue},80%,60%,0.09)`);
+    grd.addColorStop(1, `hsla(${o.hue},80%,60%,0)`);
+    sc.fillStyle = grd; sc.fillRect(0,0,sw,sh);
   });
-  nodes.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > width) p.vx *= -1; if (p.y < 0 || p.y > height) p.vy *= -1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fill(); });
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < nodes.length; j++) {
-      let dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 100) { ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.strokeStyle = `rgba(10, 132, 255, ${1 - dist / 100})`; ctx.stroke(); }
-    }
+
+  // Grid — fade in gently
+  if(gridAlpha < 0.07) gridAlpha += 0.0004;
+  sc.strokeStyle = `rgba(255,255,255,${gridAlpha})`; sc.lineWidth = 1;
+  for(let x=0; x<sw; x+=GRID) { sc.beginPath(); sc.moveTo(x,0); sc.lineTo(x,sh); sc.stroke(); }
+  for(let y=0; y<sh; y+=GRID) { sc.beginPath(); sc.moveTo(0,y); sc.lineTo(sw,y); sc.stroke(); }
+
+  // Cross marks at grid intersections (sparse)
+  sc.strokeStyle = `rgba(255,255,255,${gridAlpha*1.5})`;
+  for(let x=GRID*4; x<sw; x+=GRID*8) for(let y=GRID*4; y<sh; y+=GRID*8) {
+    sc.beginPath(); sc.moveTo(x-5,y); sc.lineTo(x+5,y); sc.moveTo(x,y-5); sc.lineTo(x,y+5); sc.stroke();
   }
+
+  // Particles + connections
+  pts.forEach(p => {
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>1) p.vx*=-1; if(p.y<0||p.y>1) p.vy*=-1;
+    sc.beginPath(); sc.arc(p.x*sw,p.y*sh,p.r,0,Math.PI*2);
+    sc.fillStyle=`rgba(255,255,255,${p.a})`; sc.fill();
+  });
+  for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) {
+    const dx=(pts[i].x-pts[j].x)*sw, dy=(pts[i].y-pts[j].y)*sh, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<90) { sc.beginPath(); sc.moveTo(pts[i].x*sw,pts[i].y*sh); sc.lineTo(pts[j].x*sw,pts[j].y*sh); sc.strokeStyle=`rgba(255,255,255,${(1-d/90)*0.12})`; sc.stroke(); }
+  }
+
   requestAnimationFrame(animateSplash);
 }
 animateSplash();
 
 function startApp() {
-    playCinematicSound();
-    document.getElementById('splash-screen').style.opacity = '0';
-    isSplashActive = false;
-    setTimeout(() => {
-        document.getElementById('splash-screen').style.display = 'none';
-        document.getElementById('login-screen').style.display = 'flex';
-        document.getElementById('passwordInput').focus();
-    }, 800);
+  // Soft chord
+  try {
+    const a=new AudioContext();
+    [[261.6,0],[329.6,0.05],[392,0.1]].forEach(([f,d])=>{
+      const o=a.createOscillator(),g=a.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,a.currentTime+d);
+      g.gain.linearRampToValueAtTime(0.08,a.currentTime+d+0.1);
+      g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d+1.8);
+      o.connect(g); g.connect(a.destination); o.start(a.currentTime+d); o.stop(a.currentTime+d+2);
+    });
+  } catch(e){}
+  const s = document.getElementById('splash');
+  s.style.opacity = '0'; splashAlive = false;
+  setTimeout(() => {
+    s.style.display='none';
+    document.getElementById('login').style.display='flex';
+    document.getElementById('pwInput').focus();
+  }, 900);
 }
 
-/* ================= AUTH & THEME ================= */
-const CORRECT_PASSWORD = "maintain";
-const themeToggle = document.getElementById('themeToggle');
-if (localStorage.getItem('arch_theme') === 'dark') { document.body.classList.add('dark-mode'); themeToggle.textContent = '☀️'; }
-themeToggle.addEventListener('click', () => {
-  document.body.classList.toggle('dark-mode');
-  if (document.body.classList.contains('dark-mode')) { localStorage.setItem('arch_theme', 'dark'); themeToggle.textContent = '☀️'; } 
-  else { localStorage.setItem('arch_theme', 'light'); themeToggle.textContent = '🌙'; }
+/* ══════════════════════════════════════════════════
+   AUTH & THEME
+══════════════════════════════════════════════════ */
+const PWD = "maintain";
+if (localStorage.getItem('arch_dark')==='1') { document.body.classList.add('dark'); document.getElementById('themeBtn').textContent='☀️'; }
+document.getElementById('themeBtn').addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('arch_dark', isDark?'1':'0');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
 });
-
-function handleKeyPress(e) { if (e.key === 'Enter') checkPassword(); }
-function checkPassword() {
-  if (document.getElementById('passwordInput').value === CORRECT_PASSWORD) {
-    sessionStorage.setItem('arch_logged_in', 'true');
-    document.getElementById('login-screen').style.display = 'none'; showApp();
-  } else { document.getElementById('loginError').textContent = "Access Denied."; document.getElementById('passwordInput').value = ""; }
+function checkPw() {
+  if(document.getElementById('pwInput').value===PWD) {
+    sessionStorage.setItem('arch_in','1');
+    document.getElementById('login').style.display='none';
+    showApp();
+  } else { document.getElementById('loginErr').textContent='Access denied.'; document.getElementById('pwInput').value=''; }
 }
-function showApp() { document.getElementById('app-content').style.display = 'block'; document.getElementById('login-screen').style.display = 'none'; updateProgressBar(); }
-function logout() { sessionStorage.removeItem('arch_logged_in'); location.reload(); }
+function logout() { sessionStorage.removeItem('arch_in'); location.reload(); }
 
-/* ================= SUPABASE SETUP ================= */
+/* ══════════════════════════════════════════════════
+   SUPABASE
+══════════════════════════════════════════════════ */
 const SUPABASE_URL = 'https://uenobcxvntjgnybxbmyt.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_xF-YbxWmuIktTKeSIx-HlQ_zLH0I0C5';
+const SUPABASE_KEY = 'sb_publishable_xF-YbxWmuIktTKeSIx-HlQ_zLH0I0C5';
 const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ================= MAIN LOGIC ================= */
-(function () {
-  'use strict';
+/* ══════════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════════ */
+const COURSES = ["GST 111","MTH 101","AATU-ARC 103","PHY 101","FAA 103","AATU ESM 103","AATU-QTS 109","ARC 101","AATU-COM 101","FAA 121"];
+const COURSE_COLORS = ['#2a5fd4','#c47d2e','#2d7a4f','#9b2c2c','#6b46c1','#2c7a7b','#b7791f','#2b6cb0','#276749','#c05621'];
+const todayISO = () => new Date().toISOString().split('T')[0];
 
-  const showToast = (msg) => {
-    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 5000); 
-  };
+function toast(msg, dur=3500) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
 
-  const todayISO = () => new Date().toISOString().split('T')[0];
-  const EXACT_COURSES = ["GST 111", "MTH 101", "AATU-ARC 103", "PHY 101", "FAA 103", "AATU ESM 103", "AATU-QTS 109", "ARC 101", "AATU-COM 101", "FAA 121"];
+function populateSelects() {
+  const ids=['noteCourse','msCourse','nlmCourse','memoCourse','fileCourse','sCourse'];
+  ids.forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML='<option value="">Select course…</option>';
+    COURSES.forEach(c=>el.innerHTML+=`<option value="${c}">${c}</option>`);
+  });
+}
 
-  window.updateProgressBar = () => {
-      const resumptionStr = localStorage.getItem('arch_resumption_date') || todayISO();
-      localStorage.setItem('arch_resumption_date', resumptionStr);
-      const start = new Date(resumptionStr), now = new Date();
-      const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-      let percent = Math.floor((diffDays / 105) * 100);
-      if (percent < 0) percent = 0; if (percent > 100) percent = 100;
-      document.getElementById('progressFill').style.width = percent + '%';
-      document.getElementById('progressText').textContent = percent + '%';
-  };
-
-  const populateSelects = () => {
-    const selects = ['courseSelect', 'milestoneCourse', 'courseSelectNlm', 'memoCourseSelect', 'fileCourseSelect'];
-    selects.forEach(id => {
-      const el = document.getElementById(id);
-      if(el) { el.innerHTML = '<option value="">Select Course...</option>'; EXACT_COURSES.forEach(c => el.innerHTML += `<option value="${c}">${c}</option>`); }
-    });
-  };
+/* ══════════════════════════════════════════════════
+   SHOW APP
+══════════════════════════════════════════════════ */
+function showApp() {
+  document.getElementById('app').style.display='block';
   populateSelects();
+  buildGradeRows();
+  loadOverview();
+  loadMilestones();
+  loadStudioProjects();
+  renderReview();
+  updateSemester();
+  setupTabs();
+  setupRecorder();
+  setupFileInput();
+  document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+  document.getElementById('exportBtn').addEventListener('click', exportNlm);
+}
 
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      btn.classList.add('active'); document.getElementById('view-' + btn.dataset.view).classList.add('active');
-      if (btn.dataset.view === 'review') renderReviewSystem();
-      if (btn.dataset.view === 'milestones') loadMilestones();
-      if (btn.dataset.view === 'notes') { loadNotes(); loadFiles(); loadMemos(); }
+/* ══════════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════════ */
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-'+btn.dataset.view).classList.add('active');
+      if(btn.dataset.view==='notes') { loadNotes(); loadFiles(); loadMemos(); }
+      if(btn.dataset.view==='milestones') loadMilestones();
+      if(btn.dataset.view==='review') renderReview();
+      if(btn.dataset.view==='overview') loadOverview();
+      if(btn.dataset.view==='studio') loadStudioProjects();
     });
   });
+}
 
-  /* ================= 1. NOTES ================= */
-  async function loadNotes() {
-    const list = document.getElementById('notesList'); list.innerHTML = '<p style="color:var(--muted);">Loading notes...</p>';
-    const { data, error } = await db.from('notes').select('*').order('created_at', { ascending: false });
-    if (error) { list.innerHTML = '<p style="color:var(--danger);">Error: '+error.message+'</p>'; return; }
-    if (data.length === 0) { list.innerHTML = '<p style="color:var(--muted); text-align:center;">No notes yet.</p>'; return; }
-    list.innerHTML = data.map(n => `
-      <div style="background: var(--bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid ${n.content.includes('🤖') ? 'var(--success)' : 'var(--accent)'};">
-        <span style="float: right; cursor: pointer; color: var(--muted);" onclick="deleteNote('${n.id}')">✕</span>
-        <div style="font-size: .75rem; color: var(--accent); font-weight: 700; margin-bottom: 4px;">${n.course} <span style="color:var(--muted); font-weight:400;">(${new Date(n.created_at).toLocaleDateString()})</span></div>
-        <div style="font-size: .9rem; white-space: pre-wrap;">${n.content}</div>
-      </div>
-    `).join('');
+/* ══════════════════════════════════════════════════
+   SEMESTER PROGRESS
+══════════════════════════════════════════════════ */
+function updateSemester() {
+  const startStr = localStorage.getItem('arch_start') || '2025-09-01';
+  localStorage.setItem('arch_start', startStr);
+  const start=new Date(startStr), now=new Date();
+  const days=Math.max(0,Math.floor((now-start)/(1000*60*60*24)));
+  const pct=Math.min(100,Math.floor((days/105)*100));
+  document.getElementById('semBar').style.width=pct+'%';
+  document.getElementById('semPctLabel').textContent=pct+'%';
+  document.getElementById('semPct').textContent=pct+'%';
+  const weeksLeft=Math.max(0,Math.round((105-days)/7));
+  document.getElementById('semDaysLeft').textContent=`~${weeksLeft} weeks remaining`;
+}
+
+/* ══════════════════════════════════════════════════
+   OVERVIEW / DONUT CHART
+══════════════════════════════════════════════════ */
+async function loadOverview() {
+  updateSemester();
+  const [{ data: notes }, { data: files }, { data: ms }] = await Promise.all([
+    db.from('notes').select('course'),
+    db.from('uploaded_files').select('course'),
+    db.from('milestones').select('*').order('due_date')
+  ]);
+  document.getElementById('noteCount').textContent = notes?.length || 0;
+  document.getElementById('fileCount').textContent = files?.length || 0;
+
+  // Upcoming deadline
+  const today = todayISO();
+  const upcoming = ms?.filter(m=>m.due_date>=today).sort((a,b)=>a.due_date.localeCompare(b.due_date));
+  if(upcoming?.length) {
+    const next=upcoming[0];
+    document.getElementById('nextDeadlineVal').textContent=next.course;
+    const days=Math.ceil((new Date(next.due_date)-new Date(today))/(1000*60*60*24));
+    document.getElementById('nextDeadlineSub').textContent=`${next.description} · in ${days}d`;
   }
 
-  window.deleteNote = async (id) => {
-    if(!confirm('Delete this note?')) return;
-    const { error } = await db.from('notes').delete().match({ id });
-    if(error) return showToast('Error: ' + error.message);
-    loadNotes(); showToast('Note deleted');
-  };
-
-  document.getElementById('saveNoteBtn').addEventListener('click', async () => {
-    const course = document.getElementById('courseSelect').value, content = document.getElementById('noteContent').value.trim();
-    if (!course || !content) return showToast('Select course and type note.');
-    const { error } = await db.from('notes').insert([{ course, content }]);
-    if (error) return showToast('Failed: ' + error.message);
-    document.getElementById('noteContent').value = ''; loadNotes(); showToast('Note saved!');
-  });
-
-  window.importNlmText = async () => {
-    const course = document.getElementById('courseSelectNlm').value, content = document.getElementById('nlmOutput').value.trim();
-    if (!course || !content) return showToast('Select course and paste AI output.');
-    const { error } = await db.from('notes').insert([{ course, content: "🤖 NOTEBOOKLM STUDY GUIDE:\n\n" + content }]);
-    if (error) return showToast('Failed: ' + error.message);
-    document.getElementById('nlmOutput').value = ''; loadNotes(); showToast('AI Output saved!');
-  };
-
-  /* ================= 2. MILESTONES ================= */
-  async function loadMilestones() {
-    const list = document.getElementById('milestoneList'); list.innerHTML = '<p style="color:var(--muted);">Loading...</p>';
-    const { data, error } = await db.from('milestones').select('*').order('due_date', { ascending: true });
-    if (error) { list.innerHTML = '<p style="color:var(--danger);">Error: '+error.message+'</p>'; return; }
-    if (data.length === 0) { list.innerHTML = '<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3><p style="color:var(--muted);">No deadlines.</p>'; return; }
-    list.innerHTML = `<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3>` + data.map(m => `
-      <div class="milestone-item ${m.type}">
-        <div>
-          <div style="font-weight: 700;">${m.course}</div>
-          <div style="font-size: 0.85rem; color: var(--muted);">${m.description}</div>
-          <div style="font-size: 0.75rem; color: var(--accent); margin-top: 4px; font-weight:600;">Due: ${m.due_date}</div>
-        </div>
-        <button class="btn ghost" style="padding: 4px 8px; border:none; color:var(--danger);" onclick="deleteMilestone('${m.id}')">✕</button>
-      </div>
-    `).join('');
-  }
-
-  window.addMilestone = async () => {
-    const course = document.getElementById('milestoneCourse').value, type = document.getElementById('milestoneType').value;
-    const description = document.getElementById('milestoneDesc').value.trim(), due_date = document.getElementById('milestoneDate').value;
-    if (!course || !description || !due_date) return showToast('Fill all fields.');
-    const { error } = await db.from('milestones').insert([{ course, type, description, due_date }]);
-    if (error) return showToast('Failed: ' + error.message);
-    document.getElementById('milestoneDesc').value = ''; loadMilestones(); showToast('Milestone added!');
-  };
-
-  window.deleteMilestone = async (id) => {
-    if(!confirm('Delete milestone?')) return;
-    const { error } = await db.from('milestones').delete().match({ id });
-    if(error) return showToast('Error: '+error.message);
-    loadMilestones();
-  };
-
-  /* ================= 3. STORAGE (FILES & AUDIO) ================= */
-  async function uploadToCloud(file, course, type) {
-    if(!course) return showToast('Select a course first.');
-    showToast('Uploading...');
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-    const filePath = `${course}/${type}/${fileName}`;
-
-    const { error: storageError } = await db.storage.from('arch-hub-files').upload(filePath, file);
-    if (storageError) return showToast('Storage Error: ' + storageError.message);
-
-    const { error: dbError } = await db.from('uploaded_files').insert([{ course, file_name: file.name, file_type: type, storage_path: filePath }]);
-    if (dbError) return showToast('DB Error: ' + dbError.message);
-
-    showToast('Upload complete!');
-    if(type === 'file') loadFiles(); if(type === 'memo') loadMemos();
-  }
-
-  async function loadFiles() {
-    const list = document.getElementById('fileList');
-    const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'file').order('created_at', { ascending: false });
-    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No files yet.</p>'; return; }
-    list.innerHTML = data.map(f => {
-      // FIXED: Supabase v2 getPublicUrl syntax
-      const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
-      const publicUrl = urlData ? urlData.publicUrl : '#';
-      return `
-      <div class="file-item">
-        <div style="font-size: 1.5rem; margin-bottom: 5px;">${f.file_name.includes('.pdf') ? '📄' : '🖼️'}</div>
-        <div style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${f.file_name}">${f.file_name}</div>
-        <div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">${f.course} • ${new Date(f.created_at).toLocaleDateString()}</div>
-        <div style="display:flex; gap: 5px; margin-top: 10px;">
-           <a href="${publicUrl}" target="_blank" class="btn ghost" style="padding: 4px 8px; font-size: 0.7rem; text-decoration:none;">View / Open</a>
-           <button class="btn ghost" style="padding: 4px 8px; font-size: 0.7rem; color: var(--danger);" onclick="deleteFile('${f.id}', '${f.storage_path}')">Delete</button>
-        </div>
-      </div>
-    `}).join('');
-  }
-
-  window.deleteFile = async (id, storagePath) => {
-    if(!confirm('Delete file?')) return;
-    await db.storage.from('arch-hub-files').remove([storagePath]);
-    await db.from('uploaded_files').delete().match({ id });
-    loadFiles(); loadMemos(); showToast('File deleted');
-  };
-
-  document.getElementById('fileInput').addEventListener('change', (e) => {
-    const files = e.target.files, course = document.getElementById('fileCourseSelect').value;
-    if (!files.length) return; if (!course) { showToast('Select a course for the file.'); e.target.value = ''; return; }
-    Array.from(files).forEach(file => uploadToCloud(file, course, 'file'));
-    e.target.value = '';
-  });
-
-  // Voice Memos
-  let mediaRecorder; let audioChunks = []; let recordInterval; let recordSeconds = 0; let isRecording = false;
-
-  document.getElementById('recordBtn').addEventListener('click', async () => {
-    if (!window.isSecureContext) return showToast('ERROR: Microphone requires HTTPS.');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showToast('ERROR: Browser unsupported.');
-    const course = document.getElementById('memoCourseSelect').value; if (!course) return showToast('Select a course first.');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      let options = { mimeType: 'audio/webm' };
-      if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
-      mediaRecorder = new MediaRecorder(stream, options); audioChunks = [];
-      mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
-      mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunks, { type: options.mimeType });
-        const ext = options.mimeType === 'audio/mp4' ? 'mp4' : 'webm';
-        const file = new File([audioBlob], `Lecture_${Date.now()}.${ext}`, { type: options.mimeType });
-        await uploadToCloud(file, course, 'memo'); stream.getTracks().forEach(track => track.stop());
-      };
-      mediaRecorder.start(); isRecording = true;
-      document.getElementById('recordBtn').classList.add('recording'); document.getElementById('recordBtn').textContent = '⏹';
-      document.getElementById('stopRecordBtn').style.display = 'block'; document.getElementById('recordStatus').textContent = 'Recording...'; document.getElementById('recordStatus').style.color = 'var(--danger)';
-      recordSeconds = 0;
-      recordInterval = setInterval(() => { recordSeconds++; const m = Math.floor(recordSeconds / 60).toString().padStart(2, '0'); const s = (recordSeconds % 60).toString().padStart(2, '0'); document.getElementById('recordTimer').textContent = `${m}:${s}`; }, 1000);
-    } catch (err) { showToast('Mic blocked: ' + err.message); }
-  });
-
-  document.getElementById('stopRecordBtn').addEventListener('click', () => {
-    if (mediaRecorder && isRecording) {
-      mediaRecorder.stop(); isRecording = false; clearInterval(recordInterval);
-      document.getElementById('recordBtn').classList.remove('recording'); document.getElementById('recordBtn').textContent = '🎤';
-      document.getElementById('stopRecordBtn').style.display = 'none'; document.getElementById('recordStatus').textContent = 'Ready to record'; document.getElementById('recordStatus').style.color = 'var(--text)'; document.getElementById('recordTimer').textContent = '00:00';
-    }
-  });
-
-  async function loadMemos() {
-    const list = document.getElementById('memoList');
-    const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'memo').order('created_at', { ascending: false });
-    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No memos yet.</p>'; return; }
-    list.innerHTML = data.map(m => {
-      const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
-      const publicUrl = urlData ? urlData.publicUrl : '#';
-      return `
-        <div class="file-item" style="grid-column: 1 / -1;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong>${m.course}</strong><span style="font-size: 0.8rem; color: var(--muted);">${new Date(m.created_at).toLocaleDateString()}</span></div>
-          <audio controls src="${publicUrl}" style="width: 100%; height: 40px; margin-bottom: 10px;"></audio>
-          <div style="display: flex; gap: 10px;">
-            <a href="${publicUrl}" download class="btn ghost" style="font-size: 0.8rem; text-decoration: none; padding: 6px 12px;">Download</a>
-            <button class="btn ghost" style="font-size: 0.8rem; padding: 6px 12px; color: var(--danger);" onclick="deleteFile('${m.id}', '${m.storage_path}')">Delete</button>
-          </div>
-        </div>
-      `;
+  // This week's deadlines
+  const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
+  const weekEnd_ = weekEnd.toISOString().split('T')[0];
+  const weekMs = ms?.filter(m=>m.due_date>=today&&m.due_date<=weekEnd_);
+  const wDiv = document.getElementById('weekDeadlines');
+  if(weekMs?.length) {
+    wDiv.innerHTML=weekMs.map(m=>{
+      const days=Math.ceil((new Date(m.due_date)-new Date(today))/(1000*60*60*24));
+      return `<div class="ms-item"><span class="ms-pill ${m.type}">${m.type}</span><div class="ms-info"><div class="ms-course">${m.course}</div><div class="ms-desc">${m.description}</div></div><div class="ms-days ${days<=1?'overdue':days<=3?'soon':'ok'}">${days===0?'today':days===1?'tmrw':days+'d'}</div></div>`;
     }).join('');
+  } else {
+    wDiv.innerHTML='<div class="empty"><div class="empty-icon">✅</div>Clear this week.</div>';
   }
 
-  /* ================= 4. EXPORT (WITH REAL URLS) ================= */
-  document.getElementById('exportNlmBtn').addEventListener('click', async () => {
-    showToast('Compiling file...');
-    try {
-        const { data: notes, error: err1 } = await db.from('notes').select('*').order('created_at', { ascending: true });
-        if (err1) throw new Error(err1.message);
-        const { data: files, error: err2 } = await db.from('uploaded_files').select('*').order('created_at', { ascending: true });
-        if (err2) throw new Error(err2.message);
+  // Donut
+  const counts={};
+  COURSES.forEach(c=>counts[c]=0);
+  notes?.forEach(n=>{ if(counts[n.course]!==undefined) counts[n.course]++; });
+  files?.forEach(f=>{ if(counts[f.course]!==undefined) counts[f.course]++; });
+  drawDonut(counts);
+}
 
-        let fileContent = "=========================================\nMAINTAIN'S ARCH-HUB - TACTICAL STUDY COMPILATION\n=========================================\n\n";
-        let hasData = false;
-
-        EXACT_COURSES.forEach(course => {
-          const cNotes = notes.filter(n => n.course === course);
-          const cFiles = files.filter(f => f.course === course && f.file_type === 'file');
-          const cMemos = files.filter(f => f.course === course && f.file_type === 'memo');
-
-          if (cNotes.length === 0 && cFiles.length === 0 && cMemos.length === 0) return;
-          hasData = true;
-          fileContent += `\n\n#########################################\nCOURSE: ${course}\n#########################################\n\n`;
-
-          if (cNotes.length > 0) {
-            fileContent += `--- [TEXT NOTES] ---\n`;
-            cNotes.forEach(n => { fileContent += `[Date: ${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`; });
-          }
-          
-          if (cFiles.length > 0) {
-            fileContent += `--- [UPLOADED FILES & IMAGES] ---\n`;
-            cFiles.forEach(f => { 
-                // FIXED: Getting the real URL
-                const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
-                const publicUrl = urlData ? urlData.publicUrl : 'ERROR_GENERATING_URL';
-                fileContent += `[Uploaded: ${new Date(f.created_at).toLocaleDateString()}] File: "${f.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicUrl}\n\n`; 
-            });
-          }
-
-          if (cMemos.length > 0) {
-            fileContent += `--- [VOICE MEMOS] ---\n`;
-            cMemos.forEach(m => { 
-                const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
-                const publicUrl = urlData ? urlData.publicUrl : 'ERROR_GENERATING_URL';
-                fileContent += `[Recorded: ${new Date(m.created_at).toLocaleDateString()}] Audio: "${m.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicUrl}\n\n`; 
-            });
-          }
-        });
-
-        if(!hasData) fileContent += "NO DATA FOUND. Please add notes, files, or milestones first.";
-
-        const blob = new Blob([fileContent], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'Maintain_NotebookLM_Master.txt'; a.click();
-        URL.revokeObjectURL(url); showToast('Export successful!');
-    } catch (err) { showToast('Export Failed: ' + err.message); }
+function drawDonut(counts) {
+  const canvas=document.getElementById('donutCanvas'), ctx=canvas.getContext('2d');
+  const total=Object.values(counts).reduce((a,b)=>a+b,0)||1;
+  const cx=90,cy=90,R=78,r=50;
+  ctx.clearRect(0,0,180,180);
+  let angle=-Math.PI/2;
+  const entries=COURSES.map((c,i)=>({course:c,val:counts[c],color:COURSE_COLORS[i]}));
+  entries.forEach((e,i)=>{
+    const sweep=(e.val/total)*2*Math.PI;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,R,angle,angle+sweep); ctx.closePath();
+    ctx.fillStyle=e.color; ctx.fill();
+    angle+=sweep;
   });
+  // donut hole
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()||'#faf9f7';
+  ctx.fill();
+  // center label
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#1a1814';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='bold 20px DM Sans, sans-serif'; ctx.fillText(total,'90','88');
+  ctx.font='11px DM Sans, sans-serif'; ctx.fillStyle='#8c8880'; ctx.fillText('items','90','106');
 
-  /* ================= 5. INTERACTIVE GLASS BUBBLE MAP ================= */
-  let animationId, bubbleNodes = [], bubbleEdges = [], isDragging = false, draggedNode = null;
-  let particles2 = [];
+  // legend (top 5 by value)
+  const top5=entries.filter(e=>e.val>0).sort((a,b)=>b.val-a.val).slice(0,5);
+  const leg=document.getElementById('donutLegend');
+  leg.innerHTML=top5.length?top5.map(e=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${e.color}"></div>
+      <span class="legend-name">${e.course}</span>
+      <span class="legend-val">${e.val}</span>
+    </div>`).join(''):'<div style="font-size:0.8rem;color:var(--muted)">Add notes to see coverage</div>';
+}
 
-  window.openBubbleMap = async (courseCode) => {
-    const overlay = document.getElementById('bubble-overlay');
-    const canvas = document.getElementById('bubble-canvas');
-    const ctx = canvas.getContext('2d');
-    document.getElementById('bubble-title').textContent = courseCode;
-    overlay.style.display = 'flex';
-    
-    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+/* ══════════════════════════════════════════════════
+   MILESTONES
+══════════════════════════════════════════════════ */
+async function loadMilestones() {
+  const list=document.getElementById('msList'); list.innerHTML='<div class="empty">Loading…</div>';
+  const {data,error}=await db.from('milestones').select('*').order('due_date');
+  if(error||!data?.length) { list.innerHTML='<div class="empty"><div class="empty-icon">📅</div>No deadlines yet.</div>'; return; }
+  const today=todayISO();
+  list.innerHTML=data.map(m=>{
+    const days=Math.ceil((new Date(m.due_date)-new Date(today))/(1000*60*60*24));
+    const cls=days<0?'overdue':days<=3?'soon':'ok';
+    const dStr=days<0?`${Math.abs(days)}d overdue`:days===0?'Due today':days===1?'Tomorrow':`${days} days`;
+    return `<div class="ms-item">
+      <span class="ms-pill ${m.type}">${m.type==='exam'?'EXAM':'TASK'}</span>
+      <div class="ms-info">
+        <div class="ms-course">${m.course}</div>
+        <div class="ms-desc">${m.description}</div>
+        <div class="ms-date">${m.due_date}</div>
+      </div>
+      <div>
+        <div class="ms-days ${cls}">${dStr}</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px;color:var(--danger);border-color:transparent;" onclick="delMilestone('${m.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
 
-    const { data: courseNotes } = await db.from('notes').select('*').eq('course', courseCode);
-    const { data: files } = await db.from('uploaded_files').select('*').eq('course', courseCode);
-    
-    const noteCount = courseNotes ? courseNotes.length : 0;
-    const memoCount = files ? files.filter(f => f.file_type === 'memo').length : 0;
-    const docCount = files ? files.filter(f => f.file_type === 'file').length : 0;
-    const totalMedia = memoCount + docCount;
+async function addMilestone() {
+  const course=document.getElementById('msCourse').value,type=document.getElementById('msType').value,
+        desc=document.getElementById('msDesc').value.trim(),date=document.getElementById('msDate').value;
+  if(!course||!desc||!date) return toast('Fill all fields.');
+  const {error}=await db.from('milestones').insert([{course,type,description:desc,due_date:date}]);
+  if(error) return toast('Error: '+error.message);
+  document.getElementById('msDesc').value=''; loadMilestones(); loadOverview(); toast('Deadline added ✓');
+}
 
-    particles2 = []; for(let i=0; i<40; i++) particles2.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5, r: Math.random()*2+1, alpha: Math.random()*0.4 });
+async function delMilestone(id) {
+  if(!confirm('Delete?')) return;
+  await db.from('milestones').delete().match({id}); loadMilestones(); loadOverview();
+}
 
-    bubbleNodes = [
-      { id: courseCode, label: courseCode, type: 'center', x: canvas.width/2, y: canvas.height/2, radius: 60, color: '#0a84ff', vx: 0, vy: 0 },
-      { id: 'notes', label: `${noteCount} Notes`, type: 'notes', x: canvas.width/2 + 180, y: canvas.height/2 + 100, radius: 50, color: '#34c759', vx: 0, vy: 0 },
-      { id: 'media', label: `${totalMedia} Media`, sublabel: `${memoCount} Audio, ${docCount} Docs`, type: 'media', x: canvas.width/2 - 180, y: canvas.height/2 + 100, radius: 50, color: '#ff9f0a', vx: 0, vy: 0 }
-    ];
+/* ══════════════════════════════════════════════════
+   STUDIO PROJECTS (localStorage)
+══════════════════════════════════════════════════ */
+let studioProjects = JSON.parse(localStorage.getItem('arch_studio')||'[]');
+let editingStudio = null;
 
-    bubbleEdges = [ { source: courseCode, target: 'notes' }, { source: courseCode, target: 'media' } ];
+const phaseColors = { concept:'#2a5fd4', dev:'#d4860a', final:'#2d7a4f', crit:'#c0392b' };
+const phaseLabels = { concept:'Concept Dev', dev:'Design Dev', final:'Final Prod', crit:'Presentation' };
 
-    function updatePhysics() {
-      particles2.forEach(p => { p.x += p.vx; p.y += p.vy; if(p.x < 0 || p.x > canvas.width) p.vx *= -1; if(p.y < 0 || p.y > canvas.height) p.vy *= -1; });
-      for (let i = 0; i < bubbleNodes.length; i++) {
-        for (let j = i + 1; j < bubbleNodes.length; j++) {
-          let n1 = bubbleNodes[i], n2 = bubbleNodes[j], dx = n2.x - n1.x, dy = n2.y - n1.y;
-          let dist = Math.sqrt(dx*dx + dy*dy) || 1, force = 4000 / (dist * dist);
-          let fx = (dx / dist) * force, fy = (dy / dist) * force;
-          if (!n1.fixed) { n1.vx -= fx; n1.vy -= fy; } if (!n2.fixed) { n2.vx += fx; n2.vy += fy; }
-        }
-      }
-      bubbleEdges.forEach(edge => {
-        let n1 = bubbleNodes.find(n => n.id === edge.source), n2 = bubbleNodes.find(n => n.id === edge.target);
-        if (!n1 || !n2) return;
-        let dx = n2.x - n1.x, dy = n2.y - n1.y, dist = Math.sqrt(dx*dx + dy*dy) || 1;
-        let force = (dist - 180) * 0.05, fx = (dx / dist) * force, fy = (dy / dist) * force;
-        if (!n1.fixed) { n1.vx += fx; n1.vy += fy; } if (!n2.fixed) { n2.vx -= fx; n2.vy -= fy; }
-      });
-      bubbleNodes.forEach(n => {
-        if (n.fixed) return; n.vx *= 0.85; n.vy *= 0.85; n.x += n.vx; n.y += n.vy;
-        n.x = Math.max(n.radius, Math.min(canvas.width - n.radius, n.x)); n.y = Math.max(n.radius, Math.min(canvas.height - n.radius, n.y));
-      });
+function loadStudioProjects() {
+  const grid=document.getElementById('studioGrid');
+  if(!studioProjects.length) {
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">✏️</div>No studio projects yet. Start one above.</div>'; return;
+  }
+  grid.innerHTML=studioProjects.map((p,i)=>`
+    <div class="studio-card" onclick="editStudio(${i})">
+      <span class="studio-phase phase-${p.phase}">${phaseLabels[p.phase]||p.phase}</span>
+      <div class="studio-title">${p.title}</div>
+      <div class="studio-course">${p.course}</div>
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:6px;">
+        <span>Progress</span><span style="font-family:var(--mono)">${p.progress||0}%</span>
+      </div>
+      <div class="studio-progress-track"><div class="studio-progress-fill" style="width:${p.progress||0}%;background:${phaseColors[p.phase]||'var(--accent)'}"></div></div>
+      ${p.notes?`<div style="font-size:0.78rem;color:var(--muted);margin-top:10px;line-height:1.4">${p.notes}</div>`:''}
+    </div>`).join('');
+}
+
+function openStudioModal(idx=null) {
+  editingStudio=idx;
+  document.getElementById('studioModalTitle').textContent=idx===null?'New Studio Project':'Edit Project';
+  if(idx!==null) {
+    const p=studioProjects[idx];
+    document.getElementById('sTitle').value=p.title;
+    document.getElementById('sCourse').value=p.course;
+    document.getElementById('sPhase').value=p.phase;
+    document.getElementById('sProgress').value=p.progress||0;
+    document.getElementById('sNotes').value=p.notes||'';
+  } else {
+    document.getElementById('sTitle').value='';
+    document.getElementById('sCourse').value='';
+    document.getElementById('sPhase').value='concept';
+    document.getElementById('sProgress').value='';
+    document.getElementById('sNotes').value='';
+  }
+  document.getElementById('studioModal').style.display='flex';
+}
+function closeStudioModal() { document.getElementById('studioModal').style.display='none'; editingStudio=null; }
+function editStudio(i) { openStudioModal(i); }
+
+function saveStudioProject() {
+  const title=document.getElementById('sTitle').value.trim(),
+        course=document.getElementById('sCourse').value,
+        phase=document.getElementById('sPhase').value,
+        progress=parseInt(document.getElementById('sProgress').value)||0,
+        notes=document.getElementById('sNotes').value.trim();
+  if(!title||!course) return toast('Title and course required.');
+  const proj={title,course,phase,progress,notes};
+  if(editingStudio!==null) studioProjects[editingStudio]=proj;
+  else studioProjects.unshift(proj);
+  localStorage.setItem('arch_studio',JSON.stringify(studioProjects));
+  closeStudioModal(); loadStudioProjects(); toast('Project saved ✓');
+}
+
+/* ══════════════════════════════════════════════════
+   NOTES
+══════════════════════════════════════════════════ */
+async function loadNotes() {
+  const list=document.getElementById('notesList'); list.innerHTML='<div class="empty">Loading…</div>';
+  const {data,error}=await db.from('notes').select('*').order('created_at',{ascending:false});
+  if(error) { list.innerHTML='<div class="empty" style="color:var(--danger)">'+error.message+'</div>'; return; }
+  if(!data?.length) { list.innerHTML='<div class="empty"><div class="empty-icon">📝</div>No notes yet.</div>'; return; }
+  list.innerHTML=data.map(n=>`
+    <div class="note-item" style="border-left-color:${n.content.includes('🤖')?'var(--success)':'var(--accent)'}">
+      <div class="note-header">
+        <div>
+          <div class="note-course">${n.course}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="note-date">${new Date(n.created_at).toLocaleDateString()}</span>
+          <button class="note-del" onclick="delNote('${n.id}')">✕</button>
+        </div>
+      </div>
+      <div class="note-body">${n.content}</div>
+    </div>`).join('');
+}
+
+async function saveNote() {
+  const course=document.getElementById('noteCourse').value,content=document.getElementById('noteText').value.trim();
+  if(!course||!content) return toast('Select course and type a note.');
+  const {error}=await db.from('notes').insert([{course,content}]);
+  if(error) return toast('Error: '+error.message);
+  document.getElementById('noteText').value=''; loadNotes(); toast('Note saved ✓');
+}
+
+async function delNote(id) {
+  if(!confirm('Delete note?')) return;
+  await db.from('notes').delete().match({id}); loadNotes(); loadOverview();
+}
+
+async function importNlm() {
+  const course=document.getElementById('nlmCourse').value, content=document.getElementById('nlmText').value.trim();
+  if(!course||!content) return toast('Select course and paste AI output.');
+  const {error}=await db.from('notes').insert([{course,content:'🤖 NOTEBOOKLM:\n\n'+content}]);
+  if(error) return toast('Error: '+error.message);
+  document.getElementById('nlmText').value=''; loadNotes(); toast('AI output saved ✓');
+}
+
+/* ══════════════════════════════════════════════════
+   FILES
+══════════════════════════════════════════════════ */
+async function uploadFile(file, course, type) {
+  if(!course) return toast('Select a course first.');
+  toast('Uploading…');
+  const ext=file.name.split('.').pop(), fname=`${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`, fpath=`${course}/${type}/${fname}`;
+  const {error:se}=await db.storage.from('arch-hub-files').upload(fpath,file);
+  if(se) return toast('Storage error: '+se.message);
+  const {error:de}=await db.from('uploaded_files').insert([{course,file_name:file.name,file_type:type,storage_path:fpath}]);
+  if(de) return toast('DB error: '+de.message);
+  toast('Uploaded ✓'); if(type==='file') loadFiles(); else loadMemos();
+}
+
+async function loadFiles() {
+  const list=document.getElementById('fileList');
+  const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','file').order('created_at',{ascending:false});
+  if(error||!data?.length) { list.innerHTML=''; return; }
+  list.innerHTML=data.map(f=>{
+    const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
+    const url=ud?.publicUrl||'#';
+    return `<div class="file-card">
+      <div class="file-icon">${f.file_name.includes('.pdf')?'📄':'🖼️'}</div>
+      <div class="file-name" title="${f.file_name}">${f.file_name}</div>
+      <div class="file-meta">${f.course} · ${new Date(f.created_at).toLocaleDateString()}</div>
+      <div class="file-actions">
+        <a href="${url}" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delFile('${f.id}','${f.storage_path}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function delFile(id,path) {
+  if(!confirm('Delete?')) return;
+  await db.storage.from('arch-hub-files').remove([path]);
+  await db.from('uploaded_files').delete().match({id});
+  loadFiles(); loadMemos();
+}
+
+function setupFileInput() {
+  document.getElementById('fileInput').addEventListener('change',e=>{
+    const course=document.getElementById('fileCourse').value;
+    if(!e.target.files.length) return;
+    if(!course) { toast('Select a course first.'); e.target.value=''; return; }
+    Array.from(e.target.files).forEach(f=>uploadFile(f,course,'file'));
+    e.target.value='';
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   VOICE MEMOS
+══════════════════════════════════════════════════ */
+let mediaRec, audioChunks=[], recInterval, recSecs=0, recOn=false;
+
+function setupRecorder() {
+  document.getElementById('recBtn').addEventListener('click', async()=>{
+    if(!window.isSecureContext) return toast('Microphone requires HTTPS.');
+    const course=document.getElementById('memoCourse').value; if(!course) return toast('Select a course first.');
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      let opts={mimeType:'audio/webm'};
+      if(MediaRecorder.isTypeSupported('audio/mp4')) opts={mimeType:'audio/mp4'};
+      mediaRec=new MediaRecorder(stream,opts); audioChunks=[];
+      mediaRec.ondataavailable=e=>audioChunks.push(e.data);
+      mediaRec.onstop=async()=>{
+        const blob=new Blob(audioChunks,{type:opts.mimeType}),ext=opts.mimeType==='audio/mp4'?'mp4':'webm';
+        const file=new File([blob],`Lecture_${Date.now()}.${ext}`,{type:opts.mimeType});
+        await uploadFile(file,course,'memo'); stream.getTracks().forEach(t=>t.stop());
+      };
+      mediaRec.start(); recOn=true;
+      document.getElementById('recBtn').classList.add('recording'); document.getElementById('recBtn').textContent='⏹';
+      document.getElementById('stopBtn').style.display='block';
+      document.getElementById('recStatus').textContent='Recording…'; document.getElementById('recStatus').style.color='var(--danger)';
+      recSecs=0;
+      recInterval=setInterval(()=>{ recSecs++; const m=Math.floor(recSecs/60).toString().padStart(2,'0'),s=(recSecs%60).toString().padStart(2,'0'); document.getElementById('recTimer').textContent=`${m}:${s}`; },1000);
+    } catch(err) { toast('Mic blocked: '+err.message); }
+  });
+  document.getElementById('stopBtn').addEventListener('click',()=>{
+    if(mediaRec&&recOn) {
+      mediaRec.stop(); recOn=false; clearInterval(recInterval);
+      document.getElementById('recBtn').classList.remove('recording'); document.getElementById('recBtn').textContent='🎤';
+      document.getElementById('stopBtn').style.display='none';
+      document.getElementById('recStatus').textContent='Ready to record'; document.getElementById('recStatus').style.color='';
+      document.getElementById('recTimer').textContent='00:00';
     }
+  });
+}
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles2.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${p.alpha})`; ctx.fill(); });
+async function loadMemos() {
+  const list=document.getElementById('memoList');
+  const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','memo').order('created_at',{ascending:false});
+  if(error||!data?.length) { list.innerHTML=''; return; }
+  list.innerHTML=data.map(m=>{
+    const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
+    const url=ud?.publicUrl||'#';
+    return `<div class="memo-card">
+      <div class="memo-header">
+        <span class="memo-course-label">${m.course}</span>
+        <span class="memo-date-label">${new Date(m.created_at).toLocaleDateString()}</span>
+      </div>
+      <audio controls src="${url}"></audio>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <a href="${url}" download class="btn btn-ghost btn-sm" style="text-decoration:none">Download</a>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="delFile('${m.id}','${m.storage_path}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 2;
-      bubbleEdges.forEach(edge => {
-        let n1 = bubbleNodes.find(n => n.id === edge.source), n2 = bubbleNodes.find(n => n.id === edge.target);
-        if (n1 && n2) { ctx.beginPath(); ctx.moveTo(n1.x, n1.y); ctx.bezierCurveTo(n1.x + (n2.x - n1.x) / 2, n1.y, n1.x + (n2.x - n1.x) / 2, n2.y, n2.x, n2.y); ctx.stroke(); }
-      });
+/* ══════════════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════════════ */
+async function exportNlm() {
+  toast('Compiling…');
+  const {data:notes}=await db.from('notes').select('*').order('created_at');
+  const {data:files}=await db.from('uploaded_files').select('*').order('created_at');
+  let txt="MAINTAIN'S ARCH-HUB — STUDY EXPORT\n"+"=".repeat(40)+"\n\n";
+  COURSES.forEach(c=>{
+    const cn=notes?.filter(n=>n.course===c)||[], cf=files?.filter(f=>f.course===c&&f.file_type==='file')||[], cm=files?.filter(f=>f.course===c&&f.file_type==='memo')||[];
+    if(!cn.length&&!cf.length&&!cm.length) return;
+    txt+=`\n## ${c}\n`+"-".repeat(30)+"\n";
+    cn.forEach(n=>txt+=`[${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`);
+    cf.forEach(f=>{ const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(f.storage_path); txt+=`FILE: ${f.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+    cm.forEach(m=>{ const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(m.storage_path); txt+=`AUDIO: ${m.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+  });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+  a.download='Maintain_ArchHub_Export.txt'; a.click(); toast('Export ready ✓');
+}
 
-      bubbleNodes.forEach(n => {
-        ctx.shadowColor = n.color; ctx.shadowBlur = 40;
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill(); ctx.shadowBlur = 0;
-        let grad = ctx.createRadialGradient(n.x - n.radius/3, n.y - n.radius/3, n.radius/10, n.x, n.y, n.radius);
-        grad.addColorStop(0, 'rgba(255,255,255,0.8)'); grad.addColorStop(0.3, 'rgba(255,255,255,0.2)'); grad.addColorStop(1, 'rgba(0,0,0,0.2)');
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = n.type === 'center' ? 'bold 20px sans-serif' : '14px sans-serif'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
-        
-        if(n.sublabel) { ctx.fillText(n.label, n.x, n.y - 10); ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText(n.sublabel, n.x, n.y + 12); } 
-        else { ctx.fillText(n.label, n.x, n.y); }
-        ctx.shadowBlur = 0;
-      });
+/* ══════════════════════════════════════════════════
+   GPA TRACKER (localStorage)
+══════════════════════════════════════════════════ */
+// 5-point Nigerian grading scale
+function score2Grade(s) {
+  if(s>=70) return {letter:'A',points:5.0};
+  if(s>=60) return {letter:'B',points:4.0};
+  if(s>=50) return {letter:'C',points:3.0};
+  if(s>=45) return {letter:'D',points:2.0};
+  if(s>=40) return {letter:'E',points:1.0};
+  return {letter:'F',points:0.0};
+}
+const CREDIT_UNITS = { 'GST 111':2,'MTH 101':3,'AATU-ARC 103':3,'PHY 101':3,'FAA 103':2,'AATU ESM 103':2,'AATU-QTS 109':2,'ARC 101':3,'AATU-COM 101':2,'FAA 121':2 };
+
+function buildGradeRows() {
+  const scores=JSON.parse(localStorage.getItem('arch_grades')||'{}');
+  const tbody=document.getElementById('gradeRows');
+  tbody.innerHTML=COURSES.map(c=>{
+    const s=scores[c]!==undefined?scores[c]:'', g=s!==''?score2Grade(Number(s)):{letter:'—',points:'—'};
+    return `<tr>
+      <td style="font-weight:500;font-size:0.85rem">${c}</td>
+      <td style="text-align:center"><input type="number" class="grade-input" id="g_${c.replace(/\s/g,'_')}" value="${s}" min="0" max="100" onchange="updateGPA()" placeholder="—"></td>
+      <td style="text-align:center"><span class="grade-letter" id="gl_${c.replace(/\s/g,'_')}">${g.letter}</span></td>
+      <td style="text-align:center;font-family:var(--mono);font-size:0.8rem" id="gp_${c.replace(/\s/g,'_')}">${g.points}</td>
+    </tr>`;
+  }).join('');
+  updateGPA();
+}
+
+function updateGPA() {
+  const scores={};
+  let totalQP=0, totalCR=0, all=true;
+  COURSES.forEach(c=>{
+    const key=c.replace(/\s/g,'_'), el=document.getElementById('g_'+key);
+    if(!el) return;
+    const val=el.value.trim();
+    if(val==='') { all=false; return; }
+    const s=Number(val), g=score2Grade(s), cr=CREDIT_UNITS[c]||3;
+    scores[c]=s;
+    document.getElementById('gl_'+key).textContent=g.letter;
+    document.getElementById('gp_'+key).textContent=g.points.toFixed(1);
+    totalQP+=g.points*cr; totalCR+=cr;
+  });
+  localStorage.setItem('arch_grades',JSON.stringify(scores));
+  if(totalCR>0) {
+    const gpa=(totalQP/totalCR).toFixed(2);
+    document.getElementById('gpaValue').textContent=gpa;
+    const cls=gpa>=4.5?'First Class':gpa>=3.5?'Second Class Upper':gpa>=2.5?'Second Class Lower':gpa>=1.5?'Third Class':'Pass';
+    document.getElementById('gpaClass').textContent=cls;
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   REVIEW SYSTEM (localStorage)
+══════════════════════════════════════════════════ */
+let reviewData=JSON.parse(localStorage.getItem('arch_review')||'{}');
+let reviewStack=[];
+
+function renderReview() {
+  const grid=document.getElementById('reviewGrid'), today=todayISO();
+  grid.innerHTML=COURSES.map(c=>{
+    const d=reviewData[c]||{lastStudied:null,nextReview:null,interval:1,streak:0};
+    let status='Not started', cls='', pct=0;
+    if(d.nextReview) {
+      if(d.nextReview<=today) { status='Due now'; cls='color:var(--danger)'; }
+      else { const daysLeft=Math.ceil((new Date(d.nextReview)-new Date(today))/(1000*60*60*24)); status=`In ${daysLeft}d`; cls='color:var(--success)'; pct=Math.min(100,Math.floor((1-(daysLeft/d.interval))*100)); }
     }
+    return `<div class="review-card">
+      <div class="review-code">${c}</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">Last: ${d.lastStudied||'Never'} · Streak: ${d.streak||0}🔥</div>
+      <div class="review-bar"><div class="review-fill" style="width:${pct}%"></div></div>
+      <div class="review-status" style="${cls}">${status}</div>
+      <button class="btn btn-ghost btn-sm" onclick="markReviewed('${c}')">Mark Reviewed</button>
+    </div>`;
+  }).join('');
+}
 
-    function loop() { updatePhysics(); draw(); animationId = requestAnimationFrame(loop); }
-    canvas.onmousedown = (e) => {
-      const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
-      bubbleNodes.forEach(n => { if (Math.sqrt((n.x - mx)**2 + (n.y - my)**2) < n.radius) { isDragging = true; draggedNode = n; n.fixed = true; } });
-    };
-    canvas.onmousemove = (e) => { if (isDragging && draggedNode) { const rect = canvas.getBoundingClientRect(); draggedNode.x = e.clientX - rect.left; draggedNode.y = e.clientY - rect.top; } };
-    canvas.onmouseup = () => { if (draggedNode) { draggedNode.fixed = false; draggedNode = null; } isDragging = false; };
+function markReviewed(code) {
+  const today=todayISO(), d=reviewData[code]||{interval:1,streak:0};
+  reviewStack.push({code,prev:JSON.parse(JSON.stringify(d))});
+  if(reviewStack.length>10) reviewStack.shift();
+  const nextInt=d.interval===1?3:d.interval===3?7:d.interval===7?14:30;
+  const nextDate=new Date(); nextDate.setDate(nextDate.getDate()+nextInt);
+  reviewData[code]={lastStudied:today,nextReview:nextDate.toISOString().split('T')[0],interval:nextInt,streak:(d.streak||0)+1};
+  localStorage.setItem('arch_review',JSON.stringify(reviewData)); renderReview(); toast(`${code} ✓ reviewed`);
+}
 
-    // MAKE BUBBLES CLICKABLE
-    canvas.onclick = (e) => {
-        const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
-        bubbleNodes.forEach(n => {
-            if (Math.sqrt((n.x - mx)**2 + (n.y - my)**2) < n.radius) {
-                if (n.id === 'notes' || n.id === 'media') {
-                    closeBubbleMap();
-                    // Trigger the Notes tab
-                    document.querySelector('[data-view="notes"]').click();
-                    showToast(`Opening ${n.id} for ${courseCode}...`);
-                }
-            }
-        });
-    };
+function undoReview() {
+  if(!reviewStack.length) return toast('Nothing to undo.');
+  const last=reviewStack.pop(); reviewData[last.code]=last.prev;
+  localStorage.setItem('arch_review',JSON.stringify(reviewData)); renderReview(); toast(`Undid ${last.code} review`);
+}
 
-    if (animationId) cancelAnimationFrame(animationId); loop();
-  };
+/* ══════════════════════════════════════════════════
+   BUBBLE MAP
+══════════════════════════════════════════════════ */
+let bubbleAnim, bNodes=[], bEdges=[], isDrag=false, dragN=null, bParticles=[];
 
-  window.closeBubbleMap = () => { document.getElementById('bubble-overlay').style.display = 'none'; if (animationId) cancelAnimationFrame(animationId); };
+async function openBubble(code) {
+  document.getElementById('bubble-title').textContent=code;
+  document.getElementById('bubble-sub').textContent='KNOWLEDGE GRAPH';
+  const overlay=document.getElementById('bubble-overlay'); overlay.style.display='flex';
+  const canvas=document.getElementById('bubble-canvas'), ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight;
+  const W=canvas.width, H=canvas.height;
 
-  /* ================= 6. REVIEW SYSTEM ================= */
-  let reviewData = JSON.parse(localStorage.getItem('arch_review_data')) || {};
-  let reviewHistory = [];
+  const [{data:notes},{data:files}]=await Promise.all([
+    db.from('notes').select('course,content').eq('course',code),
+    db.from('uploaded_files').select('course,file_type').eq('course',code)
+  ]);
+  const noteCount=notes?.length||0, memoCount=files?.filter(f=>f.file_type==='memo').length||0, docCount=files?.filter(f=>f.file_type==='file').length||0;
 
-  function renderReviewSystem() {
-    const grid = document.getElementById('reviewGrid'); let html = ''; const today = todayISO();
-    EXACT_COURSES.forEach(code => {
-      const data = reviewData[code] || { lastStudied: null, nextReview: null, interval: 1 };
-      let statusText = 'Not studied', color = 'var(--muted)';
-      if (data.nextReview) {
-        if (data.nextReview <= today) { statusText = '⚠️ Due!'; color = 'var(--danger)'; }
-        else { statusText = `Next: ${data.nextReview}`; color = 'var(--success)'; }
-      }
-      html += `<div style="background: var(--bg); border: 1px solid var(--border); padding: 20px; border-radius: 12px;">
-          <h3 style="margin: 0 0 10px;">${code}</h3>
-          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">Last: ${data.lastStudied || 'Never'}</div>
-          <div style="font-weight:700; margin-bottom: 15px; color:${color};">${statusText}</div>
-          <button class="btn ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="markReviewed('${code}')">Mark Reviewed</button>
-        </div>`;
-    });
-    grid.innerHTML = html;
+  bParticles=[]; for(let i=0;i<35;i++) bParticles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.5+.5,a:Math.random()*.4});
+
+  bNodes=[
+    {id:'main',label:code,x:W/2,y:H/2,r:70,color:'#2a5fd4',vx:0,vy:0,fixed:true},
+    {id:'notes',label:`${noteCount}`,sub:'notes',x:W/2+200,y:H/2-80,r:50,color:'#2d7a4f',vx:0,vy:0},
+    {id:'docs',label:`${docCount}`,sub:'docs',x:W/2+200,y:H/2+80,r:50,color:'#c47d2e',vx:0,vy:0},
+    {id:'memos',label:`${memoCount}`,sub:'memos',x:W/2-200,y:H/2,r:50,color:'#6b46c1',vx:0,vy:0}
+  ];
+  bEdges=[{s:'main',t:'notes'},{s:'main',t:'docs'},{s:'main',t:'memos'}];
+
+  function physics() {
+    bParticles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1; });
+    for(let i=0;i<bNodes.length;i++) for(let j=i+1;j<bNodes.length;j++) {
+      let a=bNodes[i],b=bNodes[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=5000/(d*d),fx=dx/d*f,fy=dy/d*f;
+      if(!a.fixed){a.vx-=fx;a.vy-=fy;} if(!b.fixed){b.vx+=fx;b.vy+=fy;}
+    }
+    bEdges.forEach(e=>{ let n1=bNodes.find(n=>n.id===e.s),n2=bNodes.find(n=>n.id===e.t); if(!n1||!n2)return; let dx=n2.x-n1.x,dy=n2.y-n1.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-200)*.04; if(!n1.fixed){n1.vx+=dx/d*f;n1.vy+=dy/d*f;} if(!n2.fixed){n2.vx-=dx/d*f;n2.vy-=dy/d*f;} });
+    bNodes.forEach(n=>{ if(n.fixed)return; n.vx*=0.85;n.vy*=0.85;n.x+=n.vx;n.y+=n.vy; n.x=Math.max(n.r,Math.min(W-n.r,n.x));n.y=Math.max(n.r,Math.min(H-n.r,n.y)); });
   }
 
-  window.markReviewed = (code) => {
-    const today = todayISO(); let data = reviewData[code] || { interval: 1 };
-    reviewHistory.push({ code, previousData: JSON.parse(JSON.stringify(data)) });
-    if(reviewHistory.length > 10) reviewHistory.shift();
-    let nextInterval = data.interval === 1 ? 3 : data.interval === 3 ? 7 : data.interval === 7 ? 14 : 30;
-    const nextDate = new Date(); nextDate.setDate(nextDate.getDate() + nextInterval);
-    reviewData[code] = { lastStudied: today, nextReview: nextDate.toISOString().split('T')[0], interval: nextInterval };
-    localStorage.setItem('arch_review_data', JSON.stringify(reviewData)); renderReviewSystem(); showToast(`${code} reviewed!`);
-  };
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    // blueprint lines
+    ctx.strokeStyle='rgba(42,95,212,0.06)'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // particles
+    bParticles.forEach(p=>{ ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${p.a})`;ctx.fill(); });
+    // edges
+    bEdges.forEach(e=>{ let n1=bNodes.find(n=>n.id===e.s),n2=bNodes.find(n=>n.id===e.t);if(!n1||!n2)return; ctx.beginPath();ctx.moveTo(n1.x,n1.y);ctx.bezierCurveTo(n1.x+(n2.x-n1.x)/2,n1.y,n1.x+(n2.x-n1.x)/2,n2.y,n2.x,n2.y);ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1.5;ctx.stroke(); });
+    // nodes
+    bNodes.forEach(n=>{
+      ctx.shadowColor=n.color;ctx.shadowBlur=35;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=n.color;ctx.fill();ctx.shadowBlur=0;
+      let g=ctx.createRadialGradient(n.x-n.r*.3,n.y-n.r*.3,n.r*.1,n.x,n.y,n.r);g.addColorStop(0,'rgba(255,255,255,0.7)');g.addColorStop(0.4,'rgba(255,255,255,0.15)');g.addColorStop(1,'rgba(0,0,0,0.2)');
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=4;
+      ctx.font=n.id==='main'?'bold 16px DM Sans, sans-serif':'bold 20px DM Sans, sans-serif';ctx.fillText(n.label,n.x,n.sub?n.y-8:n.y);
+      if(n.sub){ctx.font='11px DM Sans, sans-serif';ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fillText(n.sub,n.x,n.y+12);}
+      ctx.shadowBlur=0;
+    });
+  }
 
-  window.undoLastReview = () => {
-    if(reviewHistory.length === 0) return showToast("Nothing to undo.");
-    const lastAction = reviewHistory.pop();
-    reviewData[lastAction.code] = lastAction.previousData;
-    localStorage.setItem('arch_review_data', JSON.stringify(reviewData));
-    renderReviewSystem(); showToast(`Undid review for ${lastAction.code}`);
-  };
+  function loop(){physics();draw();bubbleAnim=requestAnimationFrame(loop);}
+  canvas.onmousedown=(e)=>{ const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top; bNodes.forEach(n=>{if(Math.hypot(n.x-mx,n.y-my)<n.r){isDrag=true;dragN=n;n.fixed=true;}}); };
+  canvas.onmousemove=(e)=>{ if(isDrag&&dragN){const rect=canvas.getBoundingClientRect();dragN.x=e.clientX-rect.left;dragN.y=e.clientY-rect.top;} };
+  canvas.onmouseup=()=>{ if(dragN&&dragN.id!=='main')dragN.fixed=false;dragN=null;isDrag=false; };
+  if(bubbleAnim) cancelAnimationFrame(bubbleAnim); loop();
+}
 
-  loadMilestones(); loadNotes(); updateProgressBar();
-})();
+function closeBubble() { document.getElementById('bubble-overlay').style.display='none'; if(bubbleAnim)cancelAnimationFrame(bubbleAnim); }
 </script>
 </body>
 </html>
