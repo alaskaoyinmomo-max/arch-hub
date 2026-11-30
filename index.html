@@ -4,69 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Arch-Hub | Maintain</title>
-<!-- Supabase JS Library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #f5f5f7;
-    --surface: #ffffff;
-    --surface-hover: #e8e8ed;
-    --text: #1d1d1f;
-    --muted: #86868b;
-    --border: #d2d2d7;
-    --accent: #0071e3;
-    --accent-hover: #0077ed;
-    --success: #34c759;
-    --danger: #ff3b30;
-    --warning: #ff9500;
-    --radius: 18px;
-    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --shadow: 0 4px 24px rgba(0,0,0,0.06);
-    --glass: rgba(255, 255, 255, 0.7);
+    --bg: #f5f5f7; --surface: #ffffff; --surface-hover: #e8e8ed; --text: #1d1d1f; --muted: #86868b;
+    --border: #d2d2d7; --accent: #0071e3; --accent-hover: #0077ed; --success: #34c759;
+    --danger: #ff3b30; --warning: #ff9500; --radius: 18px; --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06); --glass: rgba(255, 255, 255, 0.7);
   }
-
   body.dark-mode {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --surface-hover: #2c2c2e;
-    --text: #f5f5f7;
-    --muted: #86868b;
-    --border: #38383a;
-    --accent: #0a84ff;
-    --accent-hover: #409cff;
-    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --bg: #000000; --surface: #1c1c1e; --surface-hover: #2c2c2e; --text: #f5f5f7; --muted: #86868b;
+    --border: #38383a; --accent: #0a84ff; --accent-hover: #409cff; --shadow: 0 4px 24px rgba(0,0,0,0.4);
     --glass: rgba(28, 28, 30, 0.7);
   }
-
   * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-  body {
-    margin: 0; font-family: var(--font); background: var(--bg); color: var(--text);
-    line-height: 1.5; overflow-x: hidden; transition: background 0.4s, color 0.4s;
-  }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; transition: background 0.4s, color 0.4s; }
 
-  /* SPLASH */
+  /* CINEMATIC SPLASH SCREEN */
   #splash-screen {
-    position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 99999; overflow: hidden; color: #fff; transition: opacity 0.8s;
+    position: fixed; inset: 0; background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 99999; overflow: hidden; color: #fff; transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .hud-line { position: absolute; background: rgba(10, 132, 255, 0.5); box-shadow: 0 0 15px rgba(10, 132, 255, 0.8); opacity: 0; }
-  .hud-line:nth-child(1) { top: 20%; width: 100vw; height: 1px; animation: slideIn 0.6s 0.2s forwards, fadeOut 0.5s 1.5s forwards; }
-  .hud-line:nth-child(2) { top: 80%; width: 100vw; height: 1px; animation: slideIn 0.6s 0.4s forwards, fadeOut 0.5s 1.5s forwards; }
-  .hud-line:nth-child(3) { left: 20%; width: 1px; height: 100vh; animation: slideDown 0.6s 0.6s forwards, fadeOut 0.5s 1.5s forwards; }
-  .hud-line:nth-child(4) { left: 80%; width: 1px; height: 100vh; animation: slideDown 0.6s 0.8s forwards, fadeOut 0.5s 1.5s forwards; }
-  
-  @keyframes slideIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-  @keyframes slideDown { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-  @keyframes fadeOut { to { opacity: 0; } }
-
+  #splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
   .splash-content { text-align: center; z-index: 2; position: relative; padding: 20px; }
   .splash-title {
-    font-size: 3rem; font-weight: 800; letter-spacing: -2px; margin: 0;
+    font-size: 3.5rem; font-weight: 800; letter-spacing: -2px; margin: 0; opacity: 0;
     background: linear-gradient(180deg, #fff 0%, #a1a1a6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    animation: tacticalReveal 1s cubic-bezier(0.16, 1, 0.3, 1) 1s forwards; opacity: 0; transform: translateY(20px) scale(0.95);
+    text-shadow: 0 0 40px rgba(255,255,255,0.2); animation: textReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
   }
-  .splash-sub { color: var(--accent); font-size: 0.9rem; font-weight: 600; letter-spacing: 6px; margin-top: 10px; animation: tacticalReveal 1s cubic-bezier(0.16, 1, 0.3, 1) 1.4s forwards; opacity: 0; }
-  @keyframes tacticalReveal { to { opacity: 1; transform: translateY(0) scale(1); } }
+  .splash-sub { color: var(--accent); font-size: 1rem; font-weight: 600; letter-spacing: 10px; margin-top: 15px; opacity: 0; animation: textReveal 1s 1.5s forwards; }
+  @keyframes textReveal { 0% { opacity: 0; transform: translateY(30px) scale(0.95); filter: blur(10px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 
   /* LOGIN */
   #login-screen { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center; z-index: 9000; backdrop-filter: blur(20px); padding: 20px; }
@@ -74,26 +42,26 @@
   .login-card h2 { margin-top: 0; font-weight: 700; letter-spacing: -1px; }
   .login-card input { width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1.2rem; text-align: center; margin: 20px 0; background: var(--bg); color: var(--text); letter-spacing: 5px; font-family: monospace; }
   .login-card input:focus { outline: none; border-color: var(--accent); }
-  .login-card button { width: 100%; padding: 16px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .login-card button { width: 100%; padding: 16px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+  .login-card button:active { transform: scale(0.95); }
   #loginError { color: var(--danger); font-size: 0.85rem; margin-top: 15px; font-weight: 500; }
 
   /* APP UI */
   #app-content { display: none; animation: fadeInApp 0.6s ease; }
   @keyframes fadeInApp { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-
   header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: var(--glass); backdrop-filter: saturate(180%) blur(20px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
   header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
   .header-actions { display: flex; gap: 15px; }
   .icon-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .icon-btn:active { transform: scale(0.9); }
 
-  .tabs { display: flex; gap: 10px; padding: 20px 40px; overflow-x: auto; border-bottom: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+  .tabs { display: flex; gap: 10px; padding: 20px 40px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { background: transparent; border: none; color: var(--muted); padding: 10px 20px; font-size: 1rem; font-weight: 600; border-radius: 12px; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit; }
-  .tab:hover { color: var(--text); background: var(--surface); }
   .tab.active { background: var(--text); color: var(--bg); font-weight: 700; }
 
   main { max-width: 1200px; margin: 0 auto; padding: 40px; }
-  @media (max-width: 768px) { header, .tabs, main { padding-left: 20px; padding-right: 20px; } .splash-title { font-size: 2rem; } }
+  @media (max-width: 768px) { header, .tabs, main { padding-left: 20px; padding-right: 20px; } .splash-title { font-size: 2.2rem; } }
 
   .view { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .view.active { display: block; }
@@ -101,14 +69,12 @@
 
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; margin-bottom: 24px; box-shadow: var(--shadow); }
 
-  /* Timetable */
   .timetable { width: 100%; border-collapse: separate; border-spacing: 0 12px; overflow-x: auto; display: block; white-space: nowrap; }
   .timetable th { text-align: left; padding: 0 15px 10px; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
   .timetable td { background: var(--bg); padding: 20px 15px; border-radius: 14px; border: 1px solid var(--border); }
   .slot { color: var(--accent); font-weight: 600; cursor: pointer; padding: 5px 10px; border-radius: 8px; display: inline-block; transition: 0.2s; }
   .slot:hover { background: rgba(0, 113, 227, 0.1); }
 
-  /* Forms & Lists */
   .milestone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 768px) { .milestone-grid { grid-template-columns: 1fr; } }
   .form-control { width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text); margin-bottom: 12px; font-family: inherit; font-size: 1rem; }
@@ -116,14 +82,13 @@
   .milestone-item.exam { border-left: 4px solid var(--danger); }
   .milestone-item.assignment { border-left: 4px solid var(--warning); }
 
-  .upload-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 30px; text-align: center; cursor: pointer; transition: 0.2s; background: var(--bg); margin-bottom: 20px; }
-  .upload-zone:hover { border-color: var(--accent); background: rgba(0, 113, 227, 0.05); }
+  .upload-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 30px; text-align: center; cursor: pointer; background: var(--bg); margin-bottom: 20px; transition: 0.2s; }
+  .upload-zone:active { border-color: var(--accent); background: rgba(0, 113, 227, 0.05); }
   .file-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-  @media (max-width: 768px) { .file-list { grid-template-columns: 1fr; } }
   .file-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
   
-  .btn { background: var(--accent); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; font-family: inherit; }
-  .btn:hover { background: var(--accent-hover); }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; font-family: inherit; transition: transform 0.1s; }
+  .btn:active { transform: scale(0.95); }
   .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
   .btn.danger { background: var(--danger); color: white; }
 
@@ -132,28 +97,27 @@
   .record-btn.recording { animation: pulse 1.5s infinite; background: #ff453a; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(255, 69, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0); } }
 
-  /* Bubble Map */
-  #bubble-overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
-  #bubble-overlay h2 { color: #fff; font-size: 2rem; letter-spacing: -1px; margin-bottom: 5px; z-index: 2; }
-  #bubble-canvas { width: 100%; height: 70vh; max-width: 1000px; cursor: grab; z-index: 2; }
-  .close-bubble { position: absolute; top: 40px; right: 40px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  /* APPLE GLASS BUBBLE MAP */
+  #bubble-overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #0a0a0f 0%, #000000 100%); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  #bubble-title { color: #fff; font-size: 2.5rem; margin-bottom: 5px; z-index: 2; font-weight: 700; letter-spacing: -1px; }
+  #bubble-canvas { width: 100%; height: 75vh; max-width: 1000px; z-index: 2; }
+  .close-bubble { position: absolute; top: 40px; right: 40px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+  .close-bubble:hover { background: rgba(255,255,255,0.2); transform: scale(1.1) rotate(90deg); }
 
-  #toast { position: fixed; bottom: 40px; left: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 16px 32px; border-radius: 999px; font-size: 1rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.4s; z-index: 10001; transform: translateX(-50%) translateY(20px); box-shadow: 0 10px 40px rgba(0,0,0,0.2); text-align: center; width: max-content; max-width: 90vw; }
+  #toast { position: fixed; bottom: 40px; left: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 16px 32px; border-radius: 999px; font-weight: 600; opacity: 0; transition: all 0.4s; z-index: 10001; transform: translateX(-50%) translateY(20px); box-shadow: 0 10px 40px rgba(0,0,0,0.2); text-align: center; width: max-content; max-width: 90vw; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<!-- SPLASH -->
 <div id="splash-screen">
-  <div class="hud-line"></div><div class="hud-line"></div><div class="hud-line"></div><div class="hud-line"></div>
+  <canvas id="splash-canvas"></canvas>
   <div class="splash-content">
     <h1 class="splash-title">WELCOME BACK, MAINTAIN.</h1>
-    <div class="splash-sub">ARCH-HUB TACTICAL OS</div>
+    <div class="splash-sub">ARCH-HUB OS</div>
   </div>
 </div>
 
-<!-- LOGIN -->
 <div id="login-screen">
   <div class="login-card">
     <h2>Secure Access</h2>
@@ -164,21 +128,18 @@
   </div>
 </div>
 
-<!-- BUBBLE MAP -->
 <div id="bubble-overlay">
   <button class="close-bubble" onclick="closeBubbleMap()">✕</button>
   <h2 id="bubble-title">COURSE</h2>
-  <p style="color: #86868b; margin-bottom: 20px; z-index:2;">Drag nodes to explore connections.</p>
   <canvas id="bubble-canvas"></canvas>
 </div>
 
-<!-- MAIN APP -->
 <div id="app-content">
   <header>
     <h1>Arch-Hub</h1>
     <div class="header-actions">
-      <button class="icon-btn" id="themeToggle" title="Toggle Theme">🌙</button>
-      <button class="icon-btn" onclick="logout()" title="Lock">🔒</button>
+      <button class="icon-btn" id="themeToggle">🌙</button>
+      <button class="icon-btn" onclick="logout()">🔒</button>
     </div>
   </header>
 
@@ -190,7 +151,6 @@
   </nav>
 
   <main>
-    <!-- TIMETABLE -->
     <section id="view-timetable" class="view active">
       <div class="card">
         <h2>Weekly Schedule</h2>
@@ -208,30 +168,26 @@
       </div>
     </section>
 
-    <!-- MILESTONES -->
     <section id="view-milestones" class="view">
       <div class="card">
-        <h2>Milestones & Deadlines</h2>
+        <h2>Milestones</h2>
         <div class="milestone-grid">
           <div>
             <h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Add New</h3>
-            <div class="milestone-form">
-              <select id="milestoneCourse" class="form-control"></select>
-              <select id="milestoneType" class="form-control"><option value="assignment">Assignment</option><option value="exam">Exam / Test</option></select>
-              <input type="text" id="milestoneDesc" class="form-control" placeholder="Description">
-              <input type="date" id="milestoneDate" class="form-control">
-              <button class="btn" onclick="addMilestone()" style="width: 100%;">Add Milestone</button>
-            </div>
+            <select id="milestoneCourse" class="form-control"></select>
+            <select id="milestoneType" class="form-control"><option value="assignment">Assignment</option><option value="exam">Exam / Test</option></select>
+            <input type="text" id="milestoneDesc" class="form-control" placeholder="Description (e.g., Midterm exam)">
+            <input type="date" id="milestoneDate" class="form-control">
+            <button class="btn" onclick="addMilestone()" style="width: 100%;">Add Milestone</button>
           </div>
-          <div>
+          <div id="milestoneList">
             <h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3>
-            <div id="milestoneList"></div>
+            <p style="color:var(--muted);">Loading...</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- NOTES & MEDIA -->
     <section id="view-notes" class="view">
       <div class="card">
         <h2>Voice Memos</h2>
@@ -248,18 +204,18 @@
       </div>
 
       <div class="card">
-        <h2>File Vault (Images & PDFs)</h2>
+        <h2>File Vault</h2>
         <select id="fileCourseSelect" class="form-control" style="max-width: 300px;"></select>
         <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
           <div style="font-size: 2rem; margin-bottom: 10px;">📁</div>
-          <div style="font-weight: 600;">Click to Upload Images or PDFs</div>
+          <div style="font-weight: 600;">Upload Images or PDFs</div>
         </div>
         <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display: none;">
         <div class="file-list" id="fileList"></div>
       </div>
 
       <div class="card" style="border: 2px solid var(--accent);">
-        <h2>The NotebookLM Loop</h2>
+        <h2>NotebookLM Loop</h2>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
           <div>
             <h3 style="font-size: 1rem;">1. Export Data</h3>
@@ -278,17 +234,16 @@
       <div class="card">
         <h2>Text Notes</h2>
         <select id="courseSelect" class="form-control" style="max-width: 300px;"></select>
-        <textarea id="noteContent" class="form-control" style="min-height: 100px;" placeholder="Type a quick thought or active recall summary..."></textarea>
-        <button class="btn" id="saveNoteBtn">Save Text Note</button>
+        <textarea id="noteContent" class="form-control" style="min-height: 100px;" placeholder="Type note..."></textarea>
+        <button class="btn" id="saveNoteBtn">Save Note</button>
         <div id="notesList" style="margin-top: 20px;"></div>
       </div>
     </section>
 
-    <!-- REVIEW -->
     <section id="view-review" class="view">
       <div class="card">
         <h2>Spaced Repetition</h2>
-        <div class="review-grid" id="reviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
+        <div id="reviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
       </div>
     </section>
   </main>
@@ -297,6 +252,58 @@
 <div id="toast"></div>
 
 <script>
+/* ================= PARTICLE SPLASH ANIMATION ================= */
+const canvas = document.getElementById('splash-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+
+for (let i = 0; i < 150; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 1.5,
+    radius: Math.random() * 2 + 1
+  });
+}
+
+function animateSplash() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(10, 132, 255, 0.6)';
+    ctx.fill();
+  });
+
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      let dx = particles[i].x - particles[j].x;
+      let dy = particles[i].y - particles[j].y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(10, 132, 255, ${1 - dist / 120})`;
+        ctx.stroke();
+      }
+    }
+  }
+  if(document.getElementById('splash-screen').style.display !== 'none') {
+      requestAnimationFrame(animateSplash);
+  }
+}
+animateSplash();
+
 /* ================= AUTH & THEME ================= */
 const CORRECT_PASSWORD = "maintain";
 const themeToggle = document.getElementById('themeToggle');
@@ -313,8 +320,8 @@ window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('splash-screen').style.opacity = '0';
     if (sessionStorage.getItem('arch_logged_in') === 'true') { showApp(); } 
-    else { setTimeout(() => { document.getElementById('splash-screen').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; document.getElementById('passwordInput').focus(); }, 600); }
-  }, 3000);
+    else { setTimeout(() => { document.getElementById('splash-screen').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; document.getElementById('passwordInput').focus(); }, 1000); }
+  }, 4000); 
 });
 function handleKeyPress(e) { if (e.key === 'Enter') checkPassword(); }
 function checkPassword() {
@@ -326,13 +333,11 @@ function checkPassword() {
 function showApp() { document.getElementById('app-content').style.display = 'block'; document.getElementById('splash-screen').style.display = 'none'; document.getElementById('login-screen').style.display = 'none'; }
 function logout() { sessionStorage.removeItem('arch_logged_in'); location.reload(); }
 
-
-/* ================= SUPABASE CLOUD BRAIN ================= */
+/* ================= SUPABASE SETUP ================= */
 const SUPABASE_URL = 'https://uenobcxvntjgnybxbmyt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_xF-YbxWmuIktTKeSIx-HlQ_zLH0I0C5';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 
 /* ================= MAIN LOGIC ================= */
 (function () {
@@ -341,7 +346,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const showToast = (msg) => {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
+    setTimeout(() => t.classList.remove('show'), 3500);
   };
 
   const todayISO = () => new Date().toISOString().split('T')[0];
@@ -374,9 +379,10 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   /* ================= 1. NOTES ================= */
   async function loadNotes() {
     const list = document.getElementById('notesList');
-    list.innerHTML = '<p style="color:var(--muted);">Loading notes from cloud...</p>';
+    list.innerHTML = '<p style="color:var(--muted);">Loading notes...</p>';
+    
     const { data, error } = await db.from('notes').select('*').order('created_at', { ascending: false });
-    if (error) { list.innerHTML = '<p style="color:var(--danger);">Error connecting to cloud.</p>'; return; }
+    if (error) { list.innerHTML = '<p style="color:var(--danger);">Error connecting: '+error.message+'</p>'; return; }
     if (data.length === 0) { list.innerHTML = '<p style="color:var(--muted); text-align:center;">No notes yet.</p>'; return; }
 
     list.innerHTML = data.map(n => `
@@ -389,8 +395,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 
   window.deleteNote = async (id) => {
-    if(!confirm('Delete this note from the cloud?')) return;
-    await db.from('notes').delete().match({ id });
+    if(!confirm('Delete this note?')) return;
+    const { error } = await db.from('notes').delete().match({ id });
+    if(error) return showToast('Error: ' + error.message);
     loadNotes(); showToast('Note deleted');
   };
 
@@ -399,9 +406,11 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const content = document.getElementById('noteContent').value.trim();
     if (!course || !content) return showToast('Select course and type note.');
 
-    await db.from('notes').insert([{ course, content }]);
+    const { error } = await db.from('notes').insert([{ course, content }]);
+    if (error) return showToast('Save failed: ' + error.message);
+    
     document.getElementById('noteContent').value = ''; 
-    loadNotes(); showToast('Note saved to cloud!');
+    loadNotes(); showToast('Note saved!');
   });
 
   window.importNlmText = async () => {
@@ -409,7 +418,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const content = document.getElementById('nlmOutput').value.trim();
     if (!course || !content) return showToast('Select course and paste AI output.');
 
-    await db.from('notes').insert([{ course, content: "🤖 NOTEBOOKLM STUDY GUIDE:\n\n" + content }]);
+    const { error } = await db.from('notes').insert([{ course, content: "🤖 NOTEBOOKLM STUDY GUIDE:\n\n" + content }]);
+    if (error) return showToast('Import failed: ' + error.message);
+    
     document.getElementById('nlmOutput').value = ''; 
     loadNotes(); showToast('AI Output saved!');
   };
@@ -417,14 +428,16 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   /* ================= 2. MILESTONES ================= */
   async function loadMilestones() {
     const list = document.getElementById('milestoneList');
-    list.innerHTML = '<p style="color:var(--muted);">Loading deadlines...</p>';
+    list.innerHTML = '<p style="color:var(--muted);">Loading...</p>';
+    
     const { data, error } = await db.from('milestones').select('*').order('due_date', { ascending: true });
-    if (error || !data.length) { list.innerHTML = '<p style="color:var(--muted);">No upcoming deadlines.</p>'; return; }
+    if (error) { list.innerHTML = '<p style="color:var(--danger);">Error: '+error.message+'</p>'; return; }
+    if (data.length === 0) { list.innerHTML = '<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3><p style="color:var(--muted);">No deadlines.</p>'; return; }
 
-    list.innerHTML = data.map(m => `
+    list.innerHTML = `<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3>` + data.map(m => `
       <div class="milestone-item ${m.type}">
         <div>
-          <div style="font-weight: 700; color: var(--text);">${m.course}</div>
+          <div style="font-weight: 700;">${m.course}</div>
           <div style="font-size: 0.85rem; color: var(--muted);">${m.description}</div>
           <div style="font-size: 0.75rem; color: var(--accent); margin-top: 4px; font-weight:600;">Due: ${m.due_date}</div>
         </div>
@@ -440,32 +453,37 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const due_date = document.getElementById('milestoneDate').value;
     if (!course || !description || !due_date) return showToast('Fill all fields.');
 
-    await db.from('milestones').insert([{ course, type, description, due_date }]);
+    const { error } = await db.from('milestones').insert([{ course, type, description, due_date }]);
+    if (error) return showToast('Failed: ' + error.message);
+
     document.getElementById('milestoneDesc').value = ''; 
     loadMilestones(); showToast('Milestone added!');
   };
 
   window.deleteMilestone = async (id) => {
     if(!confirm('Delete milestone?')) return;
-    await db.from('milestones').delete().match({ id });
+    const { error } = await db.from('milestones').delete().match({ id });
+    if(error) return showToast('Error: '+error.message);
     loadMilestones();
   };
 
   /* ================= 3. STORAGE (FILES & AUDIO) ================= */
   async function uploadToCloud(file, course, type) {
-    if(!course) { showToast('Please select a course first.'); return; }
-    showToast('Uploading file to cloud...');
+    if(!course) return showToast('Select a course first.');
+    showToast('Uploading...');
     
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
     const filePath = `${course}/${type}/${fileName}`;
 
-    // Upload to Storage
-    const { data, error } = await db.storage.from('arch-hub-files').upload(filePath, file);
-    if (error) { showToast('Upload failed: ' + error.message); return; }
+    // 1. Upload to Storage
+    const { error: storageError } = await db.storage.from('arch-hub-files').upload(filePath, file);
+    if (storageError) return showToast('Storage Error: ' + storageError.message);
 
-    // Save metadata to DB
-    await db.from('uploaded_files').insert([{ course, file_name: file.name, file_type: type, storage_path: filePath }]);
+    // 2. Save to Database
+    const { error: dbError } = await db.from('uploaded_files').insert([{ course, file_name: file.name, file_type: type, storage_path: filePath }]);
+    if (dbError) return showToast('DB Error: ' + dbError.message);
+
     showToast('Upload complete!');
     if(type === 'file') loadFiles();
     if(type === 'memo') loadMemos();
@@ -474,7 +492,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   async function loadFiles() {
     const list = document.getElementById('fileList');
     const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'file').order('created_at', { ascending: false });
-    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No files uploaded yet.</p>'; return; }
+    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No files yet.</p>'; return; }
 
     list.innerHTML = data.map(f => {
       const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
@@ -492,7 +510,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 
   window.deleteFile = async (id, storagePath) => {
-    if(!confirm('Delete file from cloud?')) return;
+    if(!confirm('Delete file?')) return;
     await db.storage.from('arch-hub-files').remove([storagePath]);
     await db.from('uploaded_files').delete().match({ id });
     loadFiles(); loadMemos(); showToast('File deleted');
@@ -507,20 +525,25 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     e.target.value = '';
   });
 
-  // Voice Memos
+  // Voice Memos (Android/Mac compatible)
   let mediaRecorder; let audioChunks = []; let recordInterval; let recordSeconds = 0; let isRecording = false;
 
   document.getElementById('recordBtn').addEventListener('click', async () => {
     const course = document.getElementById('memoCourseSelect').value;
     if (!course) return showToast('Select a course first.');
+    
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(stream);
+      let options = { mimeType: 'audio/webm' };
+      if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
+      
+      mediaRecorder = new MediaRecorder(stream, options);
       audioChunks = [];
       mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
       mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const file = new File([audioBlob], `Lecture_${Date.now()}.webm`, { type: 'audio/webm' });
+        const audioBlob = new Blob(audioChunks, { type: options.mimeType });
+        const ext = options.mimeType === 'audio/mp4' ? 'mp4' : 'webm';
+        const file = new File([audioBlob], `Lecture_${Date.now()}.${ext}`, { type: options.mimeType });
         await uploadToCloud(file, course, 'memo');
         stream.getTracks().forEach(track => track.stop());
       };
@@ -539,7 +562,10 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         const s = (recordSeconds % 60).toString().padStart(2, '0');
         document.getElementById('recordTimer').textContent = `${m}:${s}`;
       }, 1000);
-    } catch (err) { showToast('Microphone access denied.'); }
+    } catch (err) { 
+      console.error(err);
+      showToast('Mic blocked. Must use HTTPS link.'); 
+    }
   });
 
   document.getElementById('stopRecordBtn').addEventListener('click', () => {
@@ -559,7 +585,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   async function loadMemos() {
     const list = document.getElementById('memoList');
     const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'memo').order('created_at', { ascending: false });
-    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No voice memos yet.</p>'; return; }
+    if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No memos yet.</p>'; return; }
 
     list.innerHTML = data.map(m => {
       const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
@@ -581,48 +607,60 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   /* ================= 4. EXPORT ================= */
   document.getElementById('exportNlmBtn').addEventListener('click', async () => {
-    showToast('Compiling master file...');
-    
-    const { data: notes } = await db.from('notes').select('*').order('created_at', { ascending: true });
-    const { data: files } = await db.from('uploaded_files').select('*').order('created_at', { ascending: true });
+    showToast('Compiling file...');
+    try {
+        const { data: notes, error: err1 } = await db.from('notes').select('*').order('created_at', { ascending: true });
+        if (err1) throw new Error(err1.message);
+        
+        const { data: files, error: err2 } = await db.from('uploaded_files').select('*').order('created_at', { ascending: true });
+        if (err2) throw new Error(err2.message);
 
-    let fileContent = "=========================================\nMAINTAIN'S ARCH-HUB - TACTICAL STUDY COMPILATION\n=========================================\n\n";
-    
-    EXACT_COURSES.forEach(course => {
-      const cNotes = notes?.filter(n => n.course === course) || [];
-      const cFiles = files?.filter(f => f.course === course && f.file_type === 'file') || [];
-      const cMemos = files?.filter(f => f.course === course && f.file_type === 'memo') || [];
+        let fileContent = "=========================================\nMAINTAIN'S ARCH-HUB - TACTICAL STUDY COMPILATION\n=========================================\n\n";
+        let hasData = false;
 
-      if (cNotes.length === 0 && cFiles.length === 0 && cMemos.length === 0) return;
+        EXACT_COURSES.forEach(course => {
+          const cNotes = notes.filter(n => n.course === course);
+          const cFiles = files.filter(f => f.course === course && f.file_type === 'file');
+          const cMemos = files.filter(f => f.course === course && f.file_type === 'memo');
 
-      fileContent += `\n\n#########################################\nCOURSE: ${course}\n#########################################\n\n`;
+          if (cNotes.length === 0 && cFiles.length === 0 && cMemos.length === 0) return;
+          hasData = true;
 
-      if (cNotes.length > 0) {
-        fileContent += `--- [TEXT NOTES] ---\n`;
-        cNotes.forEach(n => { fileContent += `[Date: ${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`; });
-      }
+          fileContent += `\n\n#########################################\nCOURSE: ${course}\n#########################################\n\n`;
 
-      if (cMemos.length > 0) {
-        fileContent += `--- [VOICE MEMOS] ---\n`;
-        cMemos.forEach(m => { fileContent += `[Recorded: ${new Date(m.created_at).toLocaleDateString()}] Audio file: "${m.file_name}" (Download and upload to NotebookLM)\n`; });
-        fileContent += `\n`;
-      }
+          if (cNotes.length > 0) {
+            fileContent += `--- [TEXT NOTES] ---\n`;
+            cNotes.forEach(n => { fileContent += `[Date: ${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`; });
+          }
+          if (cMemos.length > 0) {
+            fileContent += `--- [VOICE MEMOS] ---\n`;
+            cMemos.forEach(m => { fileContent += `[Recorded: ${new Date(m.created_at).toLocaleDateString()}] Audio: "${m.file_name}"\n`; });
+            fileContent += `\n`;
+          }
+          if (cFiles.length > 0) {
+            fileContent += `--- [UPLOADED FILES] ---\n`;
+            cFiles.forEach(f => { fileContent += `[Uploaded: ${new Date(f.created_at).toLocaleDateString()}] File: "${f.file_name}"\n`; });
+            fileContent += `\n`;
+          }
+        });
 
-      if (cFiles.length > 0) {
-        fileContent += `--- [UPLOADED FILES] ---\n`;
-        cFiles.forEach(f => { fileContent += `[Uploaded: ${new Date(f.created_at).toLocaleDateString()}] File: "${f.file_name}" (Download and upload to NotebookLM)\n`; });
-        fileContent += `\n`;
-      }
-    });
+        if(!hasData) {
+            fileContent += "NO DATA FOUND IN DATABASE. Please add notes, files, or milestones first.";
+        }
 
-    const blob = new Blob([fileContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'Maintain_NotebookLM_Master.txt'; a.click();
-    URL.revokeObjectURL(url); showToast('Master file downloaded.');
+        const blob = new Blob([fileContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'Maintain_NotebookLM_Master.txt'; a.click();
+        URL.revokeObjectURL(url); showToast('Export successful!');
+    } catch (err) {
+        showToast('Export Failed: ' + err.message);
+        console.error(err);
+    }
   });
 
-  /* ================= 5. BUBBLE MAP ================= */
+  /* ================= 5. GLASS BUBBLE MAP ================= */
   let animationId, bubbleNodes = [], bubbleEdges = [], isDragging = false, draggedNode = null;
+  let particles2 = [];
 
   window.openBubbleMap = async (courseCode) => {
     const overlay = document.getElementById('bubble-overlay');
@@ -631,20 +669,29 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     document.getElementById('bubble-title').textContent = courseCode;
     overlay.style.display = 'flex';
     
-    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    // Ensure canvas has dimensions before drawing
+    canvas.width = canvas.offsetWidth; 
+    canvas.height = canvas.offsetHeight;
 
-    // Fetch dynamic data from Supabase
-    const { count: noteCount } = await db.from('notes').select('*', { count: 'exact', head: true }).eq('course', courseCode);
+    // FETCH LIVE DATA
+    const { data: courseNotes } = await db.from('notes').select('*').eq('course', courseCode);
     const { data: files } = await db.from('uploaded_files').select('*').eq('course', courseCode);
     
+    const noteCount = courseNotes ? courseNotes.length : 0;
     const memoCount = files ? files.filter(f => f.file_type === 'memo').length : 0;
     const docCount = files ? files.filter(f => f.file_type === 'file').length : 0;
     const totalMedia = memoCount + docCount;
 
+    // Background particles
+    particles2 = [];
+    for(let i=0; i<40; i++) {
+        particles2.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5, r: Math.random()*2+1, alpha: Math.random()*0.4 });
+    }
+
     bubbleNodes = [
-      { id: courseCode, label: courseCode, type: 'center', x: canvas.width/2, y: canvas.height/2, radius: 55, color: '#0a84ff', vx: 0, vy: 0 },
-      { id: 'notes', label: `${noteCount || 0} Notes`, type: 'notes', x: canvas.width/2 + 160, y: canvas.height/2 + 80, radius: 45, color: '#34c759', vx: 0, vy: 0 },
-      { id: 'media', label: `${totalMedia} Media\n(${memoCount} 🎤, ${docCount} 📄)`, type: 'media', x: canvas.width/2 - 160, y: canvas.height/2 + 80, radius: 45, color: '#ff9500', vx: 0, vy: 0 }
+      { id: courseCode, label: courseCode, type: 'center', x: canvas.width/2, y: canvas.height/2, radius: 60, color: '#0a84ff', vx: 0, vy: 0 },
+      { id: 'notes', label: `${noteCount} Notes`, type: 'notes', x: canvas.width/2 + 180, y: canvas.height/2 + 100, radius: 50, color: '#34c759', vx: 0, vy: 0 },
+      { id: 'media', label: `${totalMedia} Media`, sublabel: `${memoCount} Audio, ${docCount} Docs`, type: 'media', x: canvas.width/2 - 180, y: canvas.height/2 + 100, radius: 50, color: '#ff9f0a', vx: 0, vy: 0 }
     ];
 
     bubbleEdges = [
@@ -652,6 +699,12 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     ];
 
     function updatePhysics() {
+      particles2.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+      });
+
       for (let i = 0; i < bubbleNodes.length; i++) {
         for (let j = i + 1; j < bubbleNodes.length; j++) {
           let n1 = bubbleNodes[i], n2 = bubbleNodes[j];
@@ -667,7 +720,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let n1 = bubbleNodes.find(n => n.id === edge.source), n2 = bubbleNodes.find(n => n.id === edge.target);
         if (!n1 || !n2) return;
         let dx = n2.x - n1.x, dy = n2.y - n1.y, dist = Math.sqrt(dx*dx + dy*dy) || 1;
-        let force = (dist - 160) * 0.05, fx = (dx / dist) * force, fy = (dy / dist) * force;
+        let force = (dist - 180) * 0.05, fx = (dx / dist) * force, fy = (dy / dist) * force;
         if (!n1.fixed) { n1.vx += fx; n1.vy += fy; }
         if (!n2.fixed) { n2.vx -= fx; n2.vy -= fy; }
       });
@@ -681,19 +734,50 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; ctx.lineWidth = 2;
+
+      particles2.forEach(p => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${p.alpha})`; ctx.fill();
+      });
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 2;
       bubbleEdges.forEach(edge => {
         let n1 = bubbleNodes.find(n => n.id === edge.source), n2 = bubbleNodes.find(n => n.id === edge.target);
-        if (n1 && n2) { ctx.beginPath(); ctx.moveTo(n1.x, n1.y); ctx.lineTo(n2.x, n2.y); ctx.stroke(); }
+        if (n1 && n2) { 
+            ctx.beginPath(); ctx.moveTo(n1.x, n1.y); 
+            ctx.bezierCurveTo(n1.x + (n2.x - n1.x) / 2, n1.y, n1.x + (n2.x - n1.x) / 2, n2.y, n2.x, n2.y); 
+            ctx.stroke(); 
+        }
       });
+
       bubbleNodes.forEach(n => {
+        ctx.shadowColor = n.color; ctx.shadowBlur = 40;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
         ctx.fillStyle = n.color; ctx.fill();
-        ctx.shadowColor = n.color; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
+        ctx.shadowBlur = 0;
+
+        let grad = ctx.createRadialGradient(n.x - n.radius/3, n.y - n.radius/3, n.radius/10, n.x, n.y, n.radius);
+        grad.addColorStop(0, 'rgba(255,255,255,0.8)');
+        grad.addColorStop(0.3, 'rgba(255,255,255,0.2)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.2)');
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        ctx.fillStyle = grad; ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.stroke();
+
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const lines = n.label.split('\n');
-        ctx.font = n.type === 'center' ? 'bold 18px sans-serif' : '13px sans-serif';
-        lines.forEach((line, i) => { let offset = (lines.length - 1) * 8; ctx.fillText(line, n.x, n.y - offset + (i * 16)); });
+        ctx.font = n.type === 'center' ? 'bold 20px sans-serif' : '14px sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
+        
+        if(n.sublabel) {
+            ctx.fillText(n.label, n.x, n.y - 10);
+            ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            ctx.fillText(n.sublabel, n.x, n.y + 12);
+        } else {
+            ctx.fillText(n.label, n.x, n.y);
+        }
+        ctx.shadowBlur = 0;
       });
     }
 
@@ -720,7 +804,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const data = reviewData[code] || { lastStudied: null, nextReview: null, interval: 1 };
       let statusText = 'Not studied', color = 'var(--muted)';
       if (data.nextReview) {
-        if (data.nextReview <= today) { statusText = '⚠️ Due for Review!'; color = 'var(--danger)'; }
+        if (data.nextReview <= today) { statusText = '⚠️ Due!'; color = 'var(--danger)'; }
         else { statusText = `Next: ${data.nextReview}`; color = 'var(--success)'; }
       }
       html += `<div style="background: var(--bg); border: 1px solid var(--border); padding: 20px; border-radius: 12px;">
@@ -740,9 +824,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     localStorage.setItem('arch_review_data', JSON.stringify(reviewData)); renderReviewSystem(); showToast(`${code} reviewed!`);
   };
 
-  // INIT
-  loadMilestones(); loadNotes();
-
+  // Initial Load
+  loadMilestones(); 
+  loadNotes();
 })();
 </script>
 </body>
