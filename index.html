@@ -117,7 +117,6 @@
 </head>
 <body>
 
-<!-- ARCHITECTURE SPLASH SCREEN -->
 <div id="splash-screen" onclick="startApp()">
   <canvas id="splash-canvas"></canvas>
   <div class="splash-content">
@@ -275,10 +274,7 @@ const ctx = canvas.getContext('2d');
 let width, height;
 let isSplashActive = true;
 
-function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-}
+function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize);
 resize();
 
@@ -286,101 +282,43 @@ let nodes = [];
 let buildings = [];
 let audioPlayed = false;
 
-// Generate architectural wireframe points (Skyscrapers)
 for (let i = 0; i < 3; i++) {
-    let bx = width/2 + (i-1) * 120;
-    let bw = 80 - Math.abs(i-1)*20;
-    let bh = 200 + Math.random()*150;
-    buildings.push({
-        x: bx, y: height/2 + 100, w: bw, h: bh,
-        points: [
-            {x: bx - bw/2, y: height/2 + 100}, {x: bx + bw/2, y: height/2 + 100},
-            {x: bx - bw/2, y: height/2 + 100 - bh}, {x: bx + bw/2, y: height/2 + 100 - bh},
-            {x: bx, y: height/2 + 100 - bh - 50}
-        ]
-    });
+    let bx = width/2 + (i-1) * 120, bw = 80 - Math.abs(i-1)*20, bh = 200 + Math.random()*150;
+    buildings.push({ x: bx, y: height/2 + 100, w: bw, h: bh, points: [ {x: bx - bw/2, y: height/2 + 100}, {x: bx + bw/2, y: height/2 + 100}, {x: bx - bw/2, y: height/2 + 100 - bh}, {x: bx + bw/2, y: height/2 + 100 - bh}, {x: bx, y: height/2 + 100 - bh - 50} ] });
 }
-
-for (let i = 0; i < 80; i++) {
-  nodes.push({
-    x: Math.random() * width, y: Math.random() * height,
-    vx: (Math.random() - 0.5) * 1, vy: (Math.random() - 0.5) * 1,
-    r: Math.random() * 2 + 1
-  });
-}
+for (let i = 0; i < 80; i++) nodes.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 1, vy: (Math.random() - 0.5) * 1, r: Math.random() * 2 + 1 });
 
 function playCinematicSound() {
     if (audioPlayed) return;
     audioPlayed = true;
     try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioContext();
-        
-        // Deep cinematic bass drop
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1.5);
-        gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
-        
-        // High tech shimmer
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(800, audioCtx.currentTime);
-        osc2.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.5);
-        gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
-
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc2.connect(gain2); gain2.connect(audioCtx.destination);
-
-        osc.start(); osc.stop(audioCtx.currentTime + 2);
-        osc2.start(); osc2.stop(audioCtx.currentTime + 1);
-    } catch(e) { console.log("Audio blocked"); }
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1.5);
+        gain.gain.setValueAtTime(0.8, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
+        const osc2 = audioCtx.createOscillator(), gain2 = audioCtx.createGain();
+        osc2.type = 'triangle'; osc2.frequency.setValueAtTime(800, audioCtx.currentTime); osc2.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.5);
+        gain2.gain.setValueAtTime(0.1, audioCtx.currentTime); gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc2.connect(gain2); gain2.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 2); osc2.start(); osc2.stop(audioCtx.currentTime + 1);
+    } catch(e) {}
 }
 
 function animateSplash() {
   if(!isSplashActive) return;
   ctx.clearRect(0, 0, width, height);
-  
-  // Draw architectural buildings
-  ctx.strokeStyle = 'rgba(10, 132, 255, 0.4)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(10, 132, 255, 0.4)'; ctx.lineWidth = 1.5;
   buildings.forEach(b => {
-      ctx.beginPath();
-      // Base
-      ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[1].x, b.points[1].y);
-      // Pillars
-      ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[2].x, b.points[2].y);
-      ctx.moveTo(b.points[1].x, b.points[1].y); ctx.lineTo(b.points[3].x, b.points[3].y);
-      // Roof
+      ctx.beginPath(); ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[1].x, b.points[1].y);
+      ctx.moveTo(b.points[0].x, b.points[0].y); ctx.lineTo(b.points[2].x, b.points[2].y); ctx.moveTo(b.points[1].x, b.points[1].y); ctx.lineTo(b.points[3].x, b.points[3].y);
       ctx.moveTo(b.points[2].x, b.points[2].y); ctx.lineTo(b.points[4].x, b.points[4].y); ctx.lineTo(b.points[3].x, b.points[3].y);
-      // Inner grid
-      ctx.moveTo(b.points[0].x, b.points[0].y - b.h/2); ctx.lineTo(b.points[1].x, b.points[1].y - b.h/2);
-      ctx.stroke();
+      ctx.moveTo(b.points[0].x, b.points[0].y - b.h/2); ctx.lineTo(b.points[1].x, b.points[1].y - b.h/2); ctx.stroke();
   });
-
-  // Draw particles
-  nodes.forEach(p => {
-    p.x += p.vx; p.y += p.vy;
-    if (p.x < 0 || p.x > width) p.vx *= -1;
-    if (p.y < 0 || p.y > height) p.vy *= -1;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fill();
-  });
-
-  // Connections
+  nodes.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > width) p.vx *= -1; if (p.y < 0 || p.y > height) p.vy *= -1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fill(); });
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
-      let dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
-      let dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 100) {
-        ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y);
-        ctx.strokeStyle = `rgba(10, 132, 255, ${1 - dist / 100})`; ctx.stroke();
-      }
+      let dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) { ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.strokeStyle = `rgba(10, 132, 255, ${1 - dist / 100})`; ctx.stroke(); }
     }
   }
   requestAnimationFrame(animateSplash);
@@ -401,9 +339,7 @@ function startApp() {
 /* ================= AUTH & THEME ================= */
 const CORRECT_PASSWORD = "maintain";
 const themeToggle = document.getElementById('themeToggle');
-if (localStorage.getItem('arch_theme') === 'dark') {
-  document.body.classList.add('dark-mode'); themeToggle.textContent = '☀️';
-}
+if (localStorage.getItem('arch_theme') === 'dark') { document.body.classList.add('dark-mode'); themeToggle.textContent = '☀️'; }
 themeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
   if (document.body.classList.contains('dark-mode')) { localStorage.setItem('arch_theme', 'dark'); themeToggle.textContent = '☀️'; } 
@@ -417,11 +353,7 @@ function checkPassword() {
     document.getElementById('login-screen').style.display = 'none'; showApp();
   } else { document.getElementById('loginError').textContent = "Access Denied."; document.getElementById('passwordInput').value = ""; }
 }
-function showApp() { 
-    document.getElementById('app-content').style.display = 'block'; 
-    document.getElementById('login-screen').style.display = 'none'; 
-    updateProgressBar();
-}
+function showApp() { document.getElementById('app-content').style.display = 'block'; document.getElementById('login-screen').style.display = 'none'; updateProgressBar(); }
 function logout() { sessionStorage.removeItem('arch_logged_in'); location.reload(); }
 
 /* ================= SUPABASE SETUP ================= */
@@ -435,28 +367,20 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   'use strict';
 
   const showToast = (msg) => {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
+    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 5000); 
   };
 
   const todayISO = () => new Date().toISOString().split('T')[0];
   const EXACT_COURSES = ["GST 111", "MTH 101", "AATU-ARC 103", "PHY 101", "FAA 103", "AATU ESM 103", "AATU-QTS 109", "ARC 101", "AATU-COM 101", "FAA 121"];
 
-  // --- PROGRESS BAR (15 WEEK SEMESTER) ---
   window.updateProgressBar = () => {
       const resumptionStr = localStorage.getItem('arch_resumption_date') || todayISO();
-      localStorage.setItem('arch_resumption_date', resumptionStr); // save if not exists
-      
-      const start = new Date(resumptionStr);
-      const now = new Date();
+      localStorage.setItem('arch_resumption_date', resumptionStr);
+      const start = new Date(resumptionStr), now = new Date();
       const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-      
-      // Assume 15 weeks = 105 days
       let percent = Math.floor((diffDays / 105) * 100);
-      if (percent < 0) percent = 0;
-      if (percent > 100) percent = 100;
-      
+      if (percent < 0) percent = 0; if (percent > 100) percent = 100;
       document.getElementById('progressFill').style.width = percent + '%';
       document.getElementById('progressText').textContent = percent + '%';
   };
@@ -465,10 +389,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const selects = ['courseSelect', 'milestoneCourse', 'courseSelectNlm', 'memoCourseSelect', 'fileCourseSelect'];
     selects.forEach(id => {
       const el = document.getElementById(id);
-      if(el) {
-        el.innerHTML = '<option value="">Select Course...</option>';
-        EXACT_COURSES.forEach(c => el.innerHTML += `<option value="${c}">${c}</option>`);
-      }
+      if(el) { el.innerHTML = '<option value="">Select Course...</option>'; EXACT_COURSES.forEach(c => el.innerHTML += `<option value="${c}">${c}</option>`); }
     });
   };
   populateSelects();
@@ -478,7 +399,6 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       btn.classList.add('active'); document.getElementById('view-' + btn.dataset.view).classList.add('active');
-      
       if (btn.dataset.view === 'review') renderReviewSystem();
       if (btn.dataset.view === 'milestones') loadMilestones();
       if (btn.dataset.view === 'notes') { loadNotes(); loadFiles(); loadMemos(); }
@@ -487,13 +407,10 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   /* ================= 1. NOTES ================= */
   async function loadNotes() {
-    const list = document.getElementById('notesList');
-    list.innerHTML = '<p style="color:var(--muted);">Loading notes...</p>';
-    
+    const list = document.getElementById('notesList'); list.innerHTML = '<p style="color:var(--muted);">Loading notes...</p>';
     const { data, error } = await db.from('notes').select('*').order('created_at', { ascending: false });
     if (error) { list.innerHTML = '<p style="color:var(--danger);">Error: '+error.message+'</p>'; return; }
     if (data.length === 0) { list.innerHTML = '<p style="color:var(--muted); text-align:center;">No notes yet.</p>'; return; }
-
     list.innerHTML = data.map(n => `
       <div style="background: var(--bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid ${n.content.includes('🤖') ? 'var(--success)' : 'var(--accent)'};">
         <span style="float: right; cursor: pointer; color: var(--muted);" onclick="deleteNote('${n.id}')">✕</span>
@@ -511,38 +428,27 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   };
 
   document.getElementById('saveNoteBtn').addEventListener('click', async () => {
-    const course = document.getElementById('courseSelect').value;
-    const content = document.getElementById('noteContent').value.trim();
+    const course = document.getElementById('courseSelect').value, content = document.getElementById('noteContent').value.trim();
     if (!course || !content) return showToast('Select course and type note.');
-
     const { error } = await db.from('notes').insert([{ course, content }]);
-    if (error) { console.error(error); return showToast('Failed: ' + error.message); }
-    
-    document.getElementById('noteContent').value = ''; 
-    loadNotes(); showToast('Note saved!');
+    if (error) return showToast('Failed: ' + error.message);
+    document.getElementById('noteContent').value = ''; loadNotes(); showToast('Note saved!');
   });
 
   window.importNlmText = async () => {
-    const course = document.getElementById('courseSelectNlm').value;
-    const content = document.getElementById('nlmOutput').value.trim();
+    const course = document.getElementById('courseSelectNlm').value, content = document.getElementById('nlmOutput').value.trim();
     if (!course || !content) return showToast('Select course and paste AI output.');
-
     const { error } = await db.from('notes').insert([{ course, content: "🤖 NOTEBOOKLM STUDY GUIDE:\n\n" + content }]);
-    if (error) { console.error(error); return showToast('Failed: ' + error.message); }
-    
-    document.getElementById('nlmOutput').value = ''; 
-    loadNotes(); showToast('AI Output saved!');
+    if (error) return showToast('Failed: ' + error.message);
+    document.getElementById('nlmOutput').value = ''; loadNotes(); showToast('AI Output saved!');
   };
 
   /* ================= 2. MILESTONES ================= */
   async function loadMilestones() {
-    const list = document.getElementById('milestoneList');
-    list.innerHTML = '<p style="color:var(--muted);">Loading...</p>';
-    
+    const list = document.getElementById('milestoneList'); list.innerHTML = '<p style="color:var(--muted);">Loading...</p>';
     const { data, error } = await db.from('milestones').select('*').order('due_date', { ascending: true });
     if (error) { list.innerHTML = '<p style="color:var(--danger);">Error: '+error.message+'</p>'; return; }
     if (data.length === 0) { list.innerHTML = '<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3><p style="color:var(--muted);">No deadlines.</p>'; return; }
-
     list.innerHTML = `<h3 style="font-size: 1.1rem; color: var(--muted); margin-bottom: 15px;">Upcoming</h3>` + data.map(m => `
       <div class="milestone-item ${m.type}">
         <div>
@@ -556,20 +462,12 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 
   window.addMilestone = async () => {
-    const course = document.getElementById('milestoneCourse').value;
-    const type = document.getElementById('milestoneType').value;
-    const description = document.getElementById('milestoneDesc').value.trim();
-    const due_date = document.getElementById('milestoneDate').value;
+    const course = document.getElementById('milestoneCourse').value, type = document.getElementById('milestoneType').value;
+    const description = document.getElementById('milestoneDesc').value.trim(), due_date = document.getElementById('milestoneDate').value;
     if (!course || !description || !due_date) return showToast('Fill all fields.');
-
     const { error } = await db.from('milestones').insert([{ course, type, description, due_date }]);
-    if (error) { 
-        console.error("Milestone Error:", error); 
-        return showToast('Failed: ' + error.message); 
-    }
-
-    document.getElementById('milestoneDesc').value = ''; 
-    loadMilestones(); showToast('Milestone added!');
+    if (error) return showToast('Failed: ' + error.message);
+    document.getElementById('milestoneDesc').value = ''; loadMilestones(); showToast('Milestone added!');
   };
 
   window.deleteMilestone = async (id) => {
@@ -583,7 +481,6 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   async function uploadToCloud(file, course, type) {
     if(!course) return showToast('Select a course first.');
     showToast('Uploading...');
-    
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
     const filePath = `${course}/${type}/${fileName}`;
@@ -595,25 +492,24 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     if (dbError) return showToast('DB Error: ' + dbError.message);
 
     showToast('Upload complete!');
-    if(type === 'file') loadFiles();
-    if(type === 'memo') loadMemos();
+    if(type === 'file') loadFiles(); if(type === 'memo') loadMemos();
   }
 
   async function loadFiles() {
     const list = document.getElementById('fileList');
     const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'file').order('created_at', { ascending: false });
     if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No files yet.</p>'; return; }
-
     list.innerHTML = data.map(f => {
-      const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
+      // FIXED: Supabase v2 getPublicUrl syntax
+      const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
+      const publicUrl = urlData ? urlData.publicUrl : '#';
       return `
       <div class="file-item">
         <div style="font-size: 1.5rem; margin-bottom: 5px;">${f.file_name.includes('.pdf') ? '📄' : '🖼️'}</div>
         <div style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${f.file_name}">${f.file_name}</div>
         <div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">${f.course} • ${new Date(f.created_at).toLocaleDateString()}</div>
         <div style="display:flex; gap: 5px; margin-top: 10px;">
-           <!-- FIXED VIEW LINK -->
-           <a href="${publicURL}" target="_blank" rel="noopener noreferrer" class="btn ghost" style="padding: 4px 8px; font-size: 0.7rem; text-decoration:none;">View / Open</a>
+           <a href="${publicUrl}" target="_blank" class="btn ghost" style="padding: 4px 8px; font-size: 0.7rem; text-decoration:none;">View / Open</a>
            <button class="btn ghost" style="padding: 4px 8px; font-size: 0.7rem; color: var(--danger);" onclick="deleteFile('${f.id}', '${f.storage_path}')">Delete</button>
         </div>
       </div>
@@ -628,10 +524,8 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   };
 
   document.getElementById('fileInput').addEventListener('change', (e) => {
-    const files = e.target.files;
-    const course = document.getElementById('fileCourseSelect').value;
-    if (!files.length) return;
-    if (!course) { showToast('Select a course for the file.'); e.target.value = ''; return; }
+    const files = e.target.files, course = document.getElementById('fileCourseSelect').value;
+    if (!files.length) return; if (!course) { showToast('Select a course for the file.'); e.target.value = ''; return; }
     Array.from(files).forEach(file => uploadToCloud(file, course, 'file'));
     e.target.value = '';
   });
@@ -642,54 +536,32 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('recordBtn').addEventListener('click', async () => {
     if (!window.isSecureContext) return showToast('ERROR: Microphone requires HTTPS.');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showToast('ERROR: Browser unsupported.');
-
-    const course = document.getElementById('memoCourseSelect').value;
-    if (!course) return showToast('Select a course first.');
-    
+    const course = document.getElementById('memoCourseSelect').value; if (!course) return showToast('Select a course first.');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       let options = { mimeType: 'audio/webm' };
       if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
-      
-      mediaRecorder = new MediaRecorder(stream, options);
-      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream, options); audioChunks = [];
       mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunks, { type: options.mimeType });
         const ext = options.mimeType === 'audio/mp4' ? 'mp4' : 'webm';
         const file = new File([audioBlob], `Lecture_${Date.now()}.${ext}`, { type: options.mimeType });
-        await uploadToCloud(file, course, 'memo');
-        stream.getTracks().forEach(track => track.stop());
+        await uploadToCloud(file, course, 'memo'); stream.getTracks().forEach(track => track.stop());
       };
-      mediaRecorder.start();
-      isRecording = true;
-      document.getElementById('recordBtn').classList.add('recording');
-      document.getElementById('recordBtn').textContent = '⏹';
-      document.getElementById('stopRecordBtn').style.display = 'block';
-      document.getElementById('recordStatus').textContent = 'Recording...';
-      document.getElementById('recordStatus').style.color = 'var(--danger)';
-      
+      mediaRecorder.start(); isRecording = true;
+      document.getElementById('recordBtn').classList.add('recording'); document.getElementById('recordBtn').textContent = '⏹';
+      document.getElementById('stopRecordBtn').style.display = 'block'; document.getElementById('recordStatus').textContent = 'Recording...'; document.getElementById('recordStatus').style.color = 'var(--danger)';
       recordSeconds = 0;
-      recordInterval = setInterval(() => {
-        recordSeconds++;
-        const m = Math.floor(recordSeconds / 60).toString().padStart(2, '0');
-        const s = (recordSeconds % 60).toString().padStart(2, '0');
-        document.getElementById('recordTimer').textContent = `${m}:${s}`;
-      }, 1000);
+      recordInterval = setInterval(() => { recordSeconds++; const m = Math.floor(recordSeconds / 60).toString().padStart(2, '0'); const s = (recordSeconds % 60).toString().padStart(2, '0'); document.getElementById('recordTimer').textContent = `${m}:${s}`; }, 1000);
     } catch (err) { showToast('Mic blocked: ' + err.message); }
   });
 
   document.getElementById('stopRecordBtn').addEventListener('click', () => {
     if (mediaRecorder && isRecording) {
-      mediaRecorder.stop();
-      isRecording = false;
-      clearInterval(recordInterval);
-      document.getElementById('recordBtn').classList.remove('recording');
-      document.getElementById('recordBtn').textContent = '🎤';
-      document.getElementById('stopRecordBtn').style.display = 'none';
-      document.getElementById('recordStatus').textContent = 'Ready to record';
-      document.getElementById('recordStatus').style.color = 'var(--text)';
-      document.getElementById('recordTimer').textContent = '00:00';
+      mediaRecorder.stop(); isRecording = false; clearInterval(recordInterval);
+      document.getElementById('recordBtn').classList.remove('recording'); document.getElementById('recordBtn').textContent = '🎤';
+      document.getElementById('stopRecordBtn').style.display = 'none'; document.getElementById('recordStatus').textContent = 'Ready to record'; document.getElementById('recordStatus').style.color = 'var(--text)'; document.getElementById('recordTimer').textContent = '00:00';
     }
   });
 
@@ -697,18 +569,15 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const list = document.getElementById('memoList');
     const { data, error } = await db.from('uploaded_files').select('*').eq('file_type', 'memo').order('created_at', { ascending: false });
     if (error || !data.length) { list.innerHTML = '<p style="color: var(--muted);">No memos yet.</p>'; return; }
-
     list.innerHTML = data.map(m => {
-      const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
+      const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
+      const publicUrl = urlData ? urlData.publicUrl : '#';
       return `
         <div class="file-item" style="grid-column: 1 / -1;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-            <strong>${m.course}</strong>
-            <span style="font-size: 0.8rem; color: var(--muted);">${new Date(m.created_at).toLocaleDateString()}</span>
-          </div>
-          <audio controls src="${publicURL}" style="width: 100%; height: 40px; margin-bottom: 10px;"></audio>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong>${m.course}</strong><span style="font-size: 0.8rem; color: var(--muted);">${new Date(m.created_at).toLocaleDateString()}</span></div>
+          <audio controls src="${publicUrl}" style="width: 100%; height: 40px; margin-bottom: 10px;"></audio>
           <div style="display: flex; gap: 10px;">
-            <a href="${publicURL}" download class="btn ghost" style="font-size: 0.8rem; text-decoration: none; padding: 6px 12px;">Download</a>
+            <a href="${publicUrl}" download class="btn ghost" style="font-size: 0.8rem; text-decoration: none; padding: 6px 12px;">Download</a>
             <button class="btn ghost" style="font-size: 0.8rem; padding: 6px 12px; color: var(--danger);" onclick="deleteFile('${m.id}', '${m.storage_path}')">Delete</button>
           </div>
         </div>
@@ -716,13 +585,12 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }).join('');
   }
 
-  /* ================= 4. EXPORT (WITH URLS) ================= */
+  /* ================= 4. EXPORT (WITH REAL URLS) ================= */
   document.getElementById('exportNlmBtn').addEventListener('click', async () => {
     showToast('Compiling file...');
     try {
         const { data: notes, error: err1 } = await db.from('notes').select('*').order('created_at', { ascending: true });
         if (err1) throw new Error(err1.message);
-        
         const { data: files, error: err2 } = await db.from('uploaded_files').select('*').order('created_at', { ascending: true });
         if (err2) throw new Error(err2.message);
 
@@ -736,7 +604,6 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
           if (cNotes.length === 0 && cFiles.length === 0 && cMemos.length === 0) return;
           hasData = true;
-
           fileContent += `\n\n#########################################\nCOURSE: ${course}\n#########################################\n\n`;
 
           if (cNotes.length > 0) {
@@ -747,16 +614,19 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
           if (cFiles.length > 0) {
             fileContent += `--- [UPLOADED FILES & IMAGES] ---\n`;
             cFiles.forEach(f => { 
-                const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
-                fileContent += `[Uploaded: ${new Date(f.created_at).toLocaleDateString()}] File: "${f.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicURL}\n\n`; 
+                // FIXED: Getting the real URL
+                const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
+                const publicUrl = urlData ? urlData.publicUrl : 'ERROR_GENERATING_URL';
+                fileContent += `[Uploaded: ${new Date(f.created_at).toLocaleDateString()}] File: "${f.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicUrl}\n\n`; 
             });
           }
 
           if (cMemos.length > 0) {
             fileContent += `--- [VOICE MEMOS] ---\n`;
             cMemos.forEach(m => { 
-                const { publicURL } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
-                fileContent += `[Recorded: ${new Date(m.created_at).toLocaleDateString()}] Audio: "${m.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicURL}\n\n`; 
+                const { data: urlData } = db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
+                const publicUrl = urlData ? urlData.publicUrl : 'ERROR_GENERATING_URL';
+                fileContent += `[Recorded: ${new Date(m.created_at).toLocaleDateString()}] Audio: "${m.file_name}"\n🔗 DIRECT LINK TO DOWNLOAD: ${publicUrl}\n\n`; 
             });
           }
         });
@@ -767,12 +637,10 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'Maintain_NotebookLM_Master.txt'; a.click();
         URL.revokeObjectURL(url); showToast('Export successful!');
-    } catch (err) {
-        showToast('Export Failed: ' + err.message);
-    }
+    } catch (err) { showToast('Export Failed: ' + err.message); }
   });
 
-  /* ================= 5. GLASS BUBBLE MAP ================= */
+  /* ================= 5. INTERACTIVE GLASS BUBBLE MAP ================= */
   let animationId, bubbleNodes = [], bubbleEdges = [], isDragging = false, draggedNode = null;
   let particles2 = [];
 
@@ -793,8 +661,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const docCount = files ? files.filter(f => f.file_type === 'file').length : 0;
     const totalMedia = memoCount + docCount;
 
-    particles2 = [];
-    for(let i=0; i<40; i++) particles2.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5, r: Math.random()*2+1, alpha: Math.random()*0.4 });
+    particles2 = []; for(let i=0; i<40; i++) particles2.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5, r: Math.random()*2+1, alpha: Math.random()*0.4 });
 
     bubbleNodes = [
       { id: courseCode, label: courseCode, type: 'center', x: canvas.width/2, y: canvas.height/2, radius: 60, color: '#0a84ff', vx: 0, vy: 0 },
@@ -806,16 +673,12 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     function updatePhysics() {
       particles2.forEach(p => { p.x += p.vx; p.y += p.vy; if(p.x < 0 || p.x > canvas.width) p.vx *= -1; if(p.y < 0 || p.y > canvas.height) p.vy *= -1; });
-
       for (let i = 0; i < bubbleNodes.length; i++) {
         for (let j = i + 1; j < bubbleNodes.length; j++) {
-          let n1 = bubbleNodes[i], n2 = bubbleNodes[j];
-          let dx = n2.x - n1.x, dy = n2.y - n1.y;
-          let dist = Math.sqrt(dx*dx + dy*dy) || 1;
-          let force = 4000 / (dist * dist);
+          let n1 = bubbleNodes[i], n2 = bubbleNodes[j], dx = n2.x - n1.x, dy = n2.y - n1.y;
+          let dist = Math.sqrt(dx*dx + dy*dy) || 1, force = 4000 / (dist * dist);
           let fx = (dx / dist) * force, fy = (dy / dist) * force;
-          if (!n1.fixed) { n1.vx -= fx; n1.vy -= fy; }
-          if (!n2.fixed) { n2.vx += fx; n2.vy += fy; }
+          if (!n1.fixed) { n1.vx -= fx; n1.vy -= fy; } if (!n2.fixed) { n2.vx += fx; n2.vy += fy; }
         }
       }
       bubbleEdges.forEach(edge => {
@@ -823,14 +686,11 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         if (!n1 || !n2) return;
         let dx = n2.x - n1.x, dy = n2.y - n1.y, dist = Math.sqrt(dx*dx + dy*dy) || 1;
         let force = (dist - 180) * 0.05, fx = (dx / dist) * force, fy = (dy / dist) * force;
-        if (!n1.fixed) { n1.vx += fx; n1.vy += fy; }
-        if (!n2.fixed) { n2.vx -= fx; n2.vy -= fy; }
+        if (!n1.fixed) { n1.vx += fx; n1.vy += fy; } if (!n2.fixed) { n2.vx -= fx; n2.vy -= fy; }
       });
       bubbleNodes.forEach(n => {
-        if (n.fixed) return;
-        n.vx *= 0.85; n.vy *= 0.85; n.x += n.vx; n.y += n.vy;
-        n.x = Math.max(n.radius, Math.min(canvas.width - n.radius, n.x));
-        n.y = Math.max(n.radius, Math.min(canvas.height - n.radius, n.y));
+        if (n.fixed) return; n.vx *= 0.85; n.vy *= 0.85; n.x += n.vx; n.y += n.vy;
+        n.x = Math.max(n.radius, Math.min(canvas.width - n.radius, n.x)); n.y = Math.max(n.radius, Math.min(canvas.height - n.radius, n.y));
       });
     }
 
@@ -847,15 +707,11 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       bubbleNodes.forEach(n => {
         ctx.shadowColor = n.color; ctx.shadowBlur = 40;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill(); ctx.shadowBlur = 0;
-
         let grad = ctx.createRadialGradient(n.x - n.radius/3, n.y - n.radius/3, n.radius/10, n.x, n.y, n.radius);
         grad.addColorStop(0, 'rgba(255,255,255,0.8)'); grad.addColorStop(0.3, 'rgba(255,255,255,0.2)'); grad.addColorStop(1, 'rgba(0,0,0,0.2)');
         ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
-
         ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.stroke();
-
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = n.type === 'center' ? 'bold 20px sans-serif' : '14px sans-serif'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = n.type === 'center' ? 'bold 20px sans-serif' : '14px sans-serif'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
         
         if(n.sublabel) { ctx.fillText(n.label, n.x, n.y - 10); ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText(n.sublabel, n.x, n.y + 12); } 
         else { ctx.fillText(n.label, n.x, n.y); }
@@ -864,15 +720,34 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
     function loop() { updatePhysics(); draw(); animationId = requestAnimationFrame(loop); }
-    canvas.onmousedown = (e) => { const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top; bubbleNodes.forEach(n => { if (Math.sqrt((n.x - mx)**2 + (n.y - my)**2) < n.radius) { isDragging = true; draggedNode = n; n.fixed = true; } }); };
+    canvas.onmousedown = (e) => {
+      const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      bubbleNodes.forEach(n => { if (Math.sqrt((n.x - mx)**2 + (n.y - my)**2) < n.radius) { isDragging = true; draggedNode = n; n.fixed = true; } });
+    };
     canvas.onmousemove = (e) => { if (isDragging && draggedNode) { const rect = canvas.getBoundingClientRect(); draggedNode.x = e.clientX - rect.left; draggedNode.y = e.clientY - rect.top; } };
     canvas.onmouseup = () => { if (draggedNode) { draggedNode.fixed = false; draggedNode = null; } isDragging = false; };
+
+    // MAKE BUBBLES CLICKABLE
+    canvas.onclick = (e) => {
+        const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        bubbleNodes.forEach(n => {
+            if (Math.sqrt((n.x - mx)**2 + (n.y - my)**2) < n.radius) {
+                if (n.id === 'notes' || n.id === 'media') {
+                    closeBubbleMap();
+                    // Trigger the Notes tab
+                    document.querySelector('[data-view="notes"]').click();
+                    showToast(`Opening ${n.id} for ${courseCode}...`);
+                }
+            }
+        });
+    };
+
     if (animationId) cancelAnimationFrame(animationId); loop();
   };
 
   window.closeBubbleMap = () => { document.getElementById('bubble-overlay').style.display = 'none'; if (animationId) cancelAnimationFrame(animationId); };
 
-  /* ================= 6. REVIEW SYSTEM (WITH UNDO) ================= */
+  /* ================= 6. REVIEW SYSTEM ================= */
   let reviewData = JSON.parse(localStorage.getItem('arch_review_data')) || {};
   let reviewHistory = [];
 
@@ -897,11 +772,8 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   window.markReviewed = (code) => {
     const today = todayISO(); let data = reviewData[code] || { interval: 1 };
-    
-    // Save history for UNDO
     reviewHistory.push({ code, previousData: JSON.parse(JSON.stringify(data)) });
-    if(reviewHistory.length > 10) reviewHistory.shift(); // Keep last 10
-
+    if(reviewHistory.length > 10) reviewHistory.shift();
     let nextInterval = data.interval === 1 ? 3 : data.interval === 3 ? 7 : data.interval === 7 ? 14 : 30;
     const nextDate = new Date(); nextDate.setDate(nextDate.getDate() + nextInterval);
     reviewData[code] = { lastStudied: today, nextReview: nextDate.toISOString().split('T')[0], interval: nextInterval };
@@ -913,14 +785,10 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const lastAction = reviewHistory.pop();
     reviewData[lastAction.code] = lastAction.previousData;
     localStorage.setItem('arch_review_data', JSON.stringify(reviewData));
-    renderReviewSystem();
-    showToast(`Undid review for ${lastAction.code}`);
+    renderReviewSystem(); showToast(`Undid review for ${lastAction.code}`);
   };
 
-  // Initial Load
-  loadMilestones(); 
-  loadNotes();
-  updateProgressBar();
+  loadMilestones(); loadNotes(); updateProgressBar();
 })();
 </script>
 </body>
