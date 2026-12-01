@@ -55,80 +55,183 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 /* ─── CINEMATIC SPLASH ──────────────────────────── */
+/* ─── CINEMATIC SPLASH ──────────────────────────── */
 #splash {
   position: fixed; inset: 0; z-index: 99999;
   background: #000;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; overflow: hidden;
-  transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1);
+  transition: opacity 1.4s cubic-bezier(0.4,0,0.2,1);
 }
-#splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; }
+#splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Top bar — logo + university identity */
+.splash-topbar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 36px; z-index: 3; pointer-events: none;
+  opacity: 0; animation: sReveal 1s 0.3s ease forwards;
+}
+.splash-logo-wrap { display: flex; align-items: center; gap: 12px; }
+.splash-logo-svg { width: 44px; height: 44px; flex-shrink: 0; }
+.splash-logo-text { display: flex; flex-direction: column; gap: 2px; }
+.splash-uni-full {
+  font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.8);
+  letter-spacing: 0.01em; line-height: 1.3;
+}
+.splash-uni-sub {
+  font-size: 0.58rem; font-weight: 500; letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.3); font-style: italic;
+}
+.splash-dept-tag {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.35); text-transform: uppercase; text-align: right;
+}
+.splash-dept-line { width: 24px; height: 1px; background: rgba(255,255,255,0.15); margin-left: auto; }
+@media(max-width:600px) {
+  .splash-topbar { padding: 16px 20px; }
+  .splash-logo-svg { width: 34px; height: 34px; }
+  .splash-uni-full { font-size: 0.6rem; }
+  .splash-dept-tag { display: none; }
+}
+
+/* Centre content */
 .splash-inner { z-index: 2; text-align: center; padding: 24px; pointer-events: none; user-select: none; }
-.splash-eyebrow {
-  font-size: 0.7rem; letter-spacing: 0.22em; font-weight: 500;
-  color: rgba(255,255,255,0.35); margin-bottom: 24px; text-transform: uppercase;
-  opacity: 0; animation: sReveal 1s 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+.splash-arch-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.6rem; letter-spacing: 0.28em; font-weight: 700; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); margin-bottom: 28px;
+  opacity: 0; animation: sReveal 0.9s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.splash-arch-label::before, .splash-arch-label::after {
+  content: ''; display: block; width: 32px; height: 1px; background: rgba(255,255,255,0.15);
 }
 .splash-name {
-  font-size: clamp(2.8rem, 9vw, 7rem); font-weight: 700; letter-spacing: -0.045em;
-  color: #fff; line-height: 0.95; opacity: 0;
-  animation: sReveal 1.2s 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
-  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.75) 100%);
+  font-size: clamp(3.5rem, 11vw, 8.5rem); font-weight: 800; letter-spacing: -0.055em;
+  line-height: 0.9; opacity: 0;
+  animation: sReveal 1.4s 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+  background: linear-gradient(165deg, #ffffff 0%, rgba(255,255,255,0.55) 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.splash-line {
-  display: block; height: 1px; width: 60px; margin: 28px auto;
-  background: rgba(255,255,255,0.15); opacity: 0;
-  animation: sReveal 0.8s 1.2s ease forwards;
+.splash-name-accent {
+  display: block; font-size: clamp(1rem, 2.5vw, 1.8rem); font-weight: 300;
+  letter-spacing: 0.22em; text-transform: uppercase; margin-top: 14px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(0,113,227,0.7), rgba(255,255,255,0.25));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  opacity: 0; animation: sReveal 1s 1.2s ease forwards;
 }
-.splash-sub {
-  font-size: 0.72rem; letter-spacing: 0.18em; font-weight: 400; text-transform: uppercase;
-  color: rgba(255,255,255,0.3); opacity: 0;
-  animation: sReveal 0.8s 1.4s ease forwards, sPulse 3s 2.4s ease-in-out infinite;
+.splash-discipline {
+  margin-top: 32px; opacity: 0;
+  animation: sReveal 0.8s 1.6s ease forwards;
+  display: flex; align-items: center; justify-content: center; gap: 20px;
 }
+.splash-discipline-word {
+  font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+  font-weight: 600; color: rgba(255,255,255,0.22);
+}
+.splash-discipline-word.hl { color: rgba(255,255,255,0.55); }
+.splash-discipline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+
+/* Bottom hint */
 .splash-hint {
-  position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
-  font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.2);
-  opacity: 0; animation: sReveal 0.8s 2s ease forwards;
-  display: flex; align-items: center; gap: 8px;
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  font-size: 0.65rem; letter-spacing: 0.14em; color: rgba(255,255,255,0.18);
+  opacity: 0; animation: sReveal 0.8s 2.2s ease forwards, sPulse 3s 3s ease-in-out infinite;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
 }
 .splash-hint::before, .splash-hint::after {
-  content: ''; display: block; width: 24px; height: 1px; background: rgba(255,255,255,0.15);
+  content: ''; display: block; width: 20px; height: 1px; background: rgba(255,255,255,0.1);
 }
-@keyframes sReveal { from { opacity:0; transform:translateY(16px); filter:blur(6px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
-@keyframes sPulse { 0%,100% { opacity:0.3; } 50% { opacity:0.7; } }
+
+@keyframes sReveal { from { opacity:0; transform:translateY(18px); filter:blur(8px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes sPulse { 0%,100% { opacity:0.18; } 50% { opacity:0.5; } }
 
 /* ─── LOGIN ────────────────────────────────────── */
 #login {
   position: fixed; inset: 0; z-index: 9000;
   display: none; align-items: center; justify-content: center;
-  background: var(--bg); padding: 20px;
+  background: #000; padding: 20px;
 }
+/* Login background canvas */
+#login-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.6; pointer-events: none;
+}
+.login-wrap {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  animation: sReveal 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+  width: 100%; max-width: 400px;
+}
+/* University header above card — with logo */
+.login-university {
+  text-align: center; padding-bottom: 24px; color: rgba(255,255,255,0.9);
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.login-logo-svg {
+  width: 72px; height: 72px; margin-bottom: 16px;
+  filter: drop-shadow(0 0 16px rgba(0,113,227,0.3));
+}
+.login-university .uni-full {
+  font-size: clamp(1rem, 3.5vw, 1.25rem); font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.3; color: #fff; margin-bottom: 4px;
+}
+.login-university .uni-location {
+  font-size: 0.65rem; letter-spacing: 0.1em; font-weight: 400;
+  color: rgba(255,255,255,0.3); margin-bottom: 10px;
+}
+.login-university .uni-dept {
+  font-size: 0.63rem; letter-spacing: 0.18em; font-weight: 700;
+  text-transform: uppercase; color: rgba(0,164,255,0.8);
+  border: 1px solid rgba(0,113,227,0.25); border-radius: 999px;
+  padding: 4px 14px;
+}
+/* The card itself */
 .login-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 24px; padding: 48px 44px; width: 100%; max-width: 360px;
-  box-shadow: var(--shadow-lg); text-align: center;
-  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  animation: sReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px; padding: 40px 36px; width: 100%;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+  text-align: center;
+  backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%);
 }
-.login-logo { font-size: 2rem; margin-bottom: 20px; }
-.login-card h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.025em; }
-.login-card p { color: var(--muted); font-size: 0.82rem; margin-bottom: 28px; }
+.login-icon {
+  width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 20px;
+  background: linear-gradient(135deg, #0071e3, #0a84ff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; box-shadow: 0 8px 24px rgba(0,113,227,0.4);
+}
+.login-card h2 {
+  font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.025em;
+  color: #fff;
+}
+.login-card p { color: rgba(255,255,255,0.4); font-size: 0.8rem; margin-bottom: 28px; }
 .login-card input {
-  width: 100%; padding: 15px 18px; border: 1px solid var(--border);
-  border-radius: 13px; background: var(--surface3); color: var(--text);
-  font-family: var(--mono); font-size: 1.3rem; letter-spacing: 0.25em; text-align: center;
+  width: 100%; padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px; background: rgba(255,255,255,0.07); color: #fff;
+  font-family: var(--mono); font-size: 1.4rem; letter-spacing: 0.3em; text-align: center;
   margin-bottom: 14px; transition: border-color 0.2s, box-shadow 0.2s;
+  caret-color: var(--accent);
 }
-.login-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,113,227,0.12); }
+.login-card input::placeholder { color: rgba(255,255,255,0.15); letter-spacing: 0.15em; }
+.login-card input:focus {
+  outline: none; border-color: rgba(0,113,227,0.6);
+  box-shadow: 0 0 0 4px rgba(0,113,227,0.15), 0 0 20px rgba(0,113,227,0.1);
+}
 .login-card button {
-  width: 100%; padding: 15px; background: var(--accent); color: #fff; border: none;
-  border-radius: 13px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: var(--font);
-  transition: background 0.15s, transform 0.1s; letter-spacing: -0.01em;
+  width: 100%; padding: 16px; background: var(--accent); color: #fff; border: none;
+  border-radius: 14px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: var(--font);
+  transition: all 0.2s; letter-spacing: -0.01em;
+  box-shadow: 0 4px 20px rgba(0,113,227,0.4);
 }
-.login-card button:hover { background: var(--accent-hover); }
-.login-card button:active { transform: scale(0.98); }
-#loginErr { color: var(--danger); font-size: 0.78rem; margin-top: 12px; }
+.login-card button:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 8px 28px rgba(0,113,227,0.5); }
+.login-card button:active { transform: scale(0.98) translateY(0); }
+#loginErr { color: rgba(255,89,89,0.9); font-size: 0.78rem; margin-top: 14px; }
+/* Login bottom label */
+.login-bottom {
+  margin-top: 20px; font-size: 0.6rem; letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.15); text-transform: uppercase; text-align: center;
+}
 
 /* ─── BUBBLE OVERLAY ───────────────────────────── */
 #bubble-overlay {
@@ -514,24 +617,106 @@ audio { width: 100%; height: 36px; }
 <!-- SPLASH -->
 <div id="splash" onclick="startApp()">
   <canvas id="splash-canvas"></canvas>
-  <div class="splash-inner">
-    <div class="splash-eyebrow">AbdulRasaq Abubakar Toyin University</div>
-    <h1 class="splash-name">Arch-Hub</h1>
-    <span class="splash-line"></span>
-    <div class="splash-sub">Your personal academic operating system</div>
+
+  <div class="splash-topbar">
+    <!-- AAT University Logo — inline SVG recreation -->
+    <div class="splash-logo-wrap">
+      <svg class="splash-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="57" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <!-- Wings left -->
+        <path d="M28 52 C18 42, 14 36, 20 30 C24 26, 30 28, 34 34 C30 32, 26 36, 32 44 C28 42, 25 46, 30 52 Z" fill="rgba(255,255,255,0.75)"/>
+        <path d="M34 56 C26 50, 20 48, 20 42 C20 38, 24 36, 28 40 C26 38, 24 42, 28 48 Z" fill="rgba(255,255,255,0.5)"/>
+        <!-- Wings right -->
+        <path d="M92 52 C102 42, 106 36, 100 30 C96 26, 90 28, 86 34 C90 32, 94 36, 88 44 C92 42, 95 46, 90 52 Z" fill="rgba(255,255,255,0.75)"/>
+        <path d="M86 56 C94 50, 100 48, 100 42 C100 38, 96 36, 92 40 C94 38, 96 42, 92 48 Z" fill="rgba(255,255,255,0.5)"/>
+        <!-- Graduation cap -->
+        <rect x="50" y="38" width="20" height="3" rx="1" fill="rgba(255,255,255,0.9)"/>
+        <polygon points="60,34 72,39 60,44 48,39" fill="rgba(255,255,255,0.9)"/>
+        <line x1="72" y1="39" x2="72" y2="47" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+        <circle cx="72" cy="47" r="1.5" fill="rgba(255,255,255,0.7)"/>
+        <!-- Books / scroll -->
+        <rect x="44" y="50" width="32" height="5" rx="1" fill="rgba(255,255,255,0.6)"/>
+        <rect x="46" y="56" width="28" height="4" rx="1" fill="rgba(255,255,255,0.4)"/>
+        <!-- Red stripe -->
+        <path d="M42 62 Q60 58 78 62" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M44 66 Q60 62 76 66" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- AAT text -->
+        <text x="60" y="88" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="0.5" fill="rgba(255,255,255,0.9)" font-family="Arial,sans-serif">AAT</text>
+        <text x="60" y="99" text-anchor="middle" font-size="5.5" font-weight="600" letter-spacing="0.8" fill="rgba(255,255,255,0.5)" font-family="Arial,sans-serif">UNIVERSITY</text>
+      </svg>
+      <div class="splash-logo-text">
+        <div class="splash-uni-full">AbdulRasaq Abubakar Toyin University</div>
+        <div class="splash-uni-sub">Advancing Generational Development</div>
+      </div>
+    </div>
+    <div class="splash-dept-tag">
+      <span>FAES</span>
+      <span class="splash-dept-line"></span>
+      <span>Architecture</span>
+    </div>
   </div>
+
+  <div class="splash-inner">
+    <div class="splash-arch-label">100 Level · 2024/2025 Academic Session</div>
+    <h1 class="splash-name">
+      ARCH‑HUB
+      <span class="splash-name-accent">Faculty of Architecture &amp; Environmental Sciences</span>
+    </h1>
+    <div class="splash-discipline">
+      <span class="splash-discipline-word">Design</span>
+      <span class="splash-discipline-dot"></span>
+      <span class="splash-discipline-word hl">Build</span>
+      <span class="splash-discipline-dot"></span>
+      <span class="splash-discipline-word">Space</span>
+      <span class="splash-discipline-dot"></span>
+      <span class="splash-discipline-word hl">Form</span>
+      <span class="splash-discipline-dot"></span>
+      <span class="splash-discipline-word">Structure</span>
+    </div>
+  </div>
+
   <div class="splash-hint">Click anywhere to enter</div>
 </div>
 
 <!-- LOGIN -->
 <div id="login">
-  <div class="login-card">
-    <div class="login-logo">◈</div>
-    <h2>Welcome back, Maintain.</h2>
-    <p>Enter your clearance code to continue.</p>
-    <input type="password" id="pwInput" placeholder="· · · · · · · ·" onkeypress="if(event.key==='Enter')checkPw()">
-    <button onclick="checkPw()">Enter Hub</button>
-    <div id="loginErr"></div>
+  <canvas id="login-canvas"></canvas>
+  <div class="login-wrap">
+
+    <!-- Logo + University name -->
+    <div class="login-university">
+      <svg class="login-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="57" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <path d="M28 52 C18 42, 14 36, 20 30 C24 26, 30 28, 34 34 C30 32, 26 36, 32 44 C28 42, 25 46, 30 52 Z" fill="rgba(255,255,255,0.8)"/>
+        <path d="M34 56 C26 50, 20 48, 20 42 C20 38, 24 36, 28 40 C26 38, 24 42, 28 48 Z" fill="rgba(255,255,255,0.5)"/>
+        <path d="M92 52 C102 42, 106 36, 100 30 C96 26, 90 28, 86 34 C90 32, 94 36, 88 44 C92 42, 95 46, 90 52 Z" fill="rgba(255,255,255,0.8)"/>
+        <path d="M86 56 C94 50, 100 48, 100 42 C100 38, 96 36, 92 40 C94 38, 96 42, 92 48 Z" fill="rgba(255,255,255,0.5)"/>
+        <rect x="50" y="38" width="20" height="3" rx="1" fill="rgba(255,255,255,0.95)"/>
+        <polygon points="60,34 72,39 60,44 48,39" fill="rgba(255,255,255,0.95)"/>
+        <line x1="72" y1="39" x2="72" y2="47" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+        <circle cx="72" cy="47" r="1.5" fill="rgba(255,255,255,0.7)"/>
+        <rect x="44" y="50" width="32" height="5" rx="1" fill="rgba(255,255,255,0.65)"/>
+        <rect x="46" y="56" width="28" height="4" rx="1" fill="rgba(255,255,255,0.45)"/>
+        <path d="M42 62 Q60 58 78 62" stroke="#e74c3c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M44 66 Q60 62 76 66" stroke="#e74c3c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <text x="60" y="88" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="0.5" fill="rgba(255,255,255,0.95)" font-family="Arial,sans-serif">AAT</text>
+        <text x="60" y="99" text-anchor="middle" font-size="5.5" font-weight="600" letter-spacing="0.8" fill="rgba(255,255,255,0.55)" font-family="Arial,sans-serif">UNIVERSITY</text>
+      </svg>
+      <div class="uni-full">AbdulRasaq Abubakar Toyin University</div>
+      <div class="uni-location">Oke-Ogba, Ganmo · Ilorin, Kwara State</div>
+      <div class="uni-dept">Faculty of Architecture &amp; Environmental Sciences</div>
+    </div>
+
+    <div class="login-card">
+      <h2>Welcome back, Maintain.</h2>
+      <p>Enter your clearance code to access the hub.</p>
+      <input type="password" id="pwInput" placeholder="· · · · · · · ·" onkeypress="if(event.key==='Enter')checkPw()">
+      <button onclick="checkPw()">Enter Arch-Hub</button>
+      <div id="loginErr"></div>
+    </div>
+    <div class="login-bottom">AAT University · FAES · Department of Architecture</div>
   </div>
 </div>
 
@@ -570,7 +755,7 @@ audio { width: 100%; height: 36px; }
 <div id="app">
   <header>
     <div class="logo">Arch<span>-Hub</span></div>
-    <div class="hdr-pill"><div class="dot"></div><span>Maintain · AATU Arch</span></div>
+    <div class="hdr-pill"><div class="dot"></div><span>Maintain · AAT University · FAES</span></div>
     <div style="display:flex;gap:8px;margin-left:auto;">
       <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
       <button class="icon-btn" onclick="logout()" title="Lock">🔒</button>
@@ -631,8 +816,8 @@ audio { width: 100%; height: 36px; }
             <thead><tr><th>Day</th><th>8:00–10:00</th><th>10:00–12:00</th><th>14:00–16:00</th></tr></thead>
             <tbody>
               <tr><td>Mon</td><td><span class="slot" onclick="openBubble('GST 111')">GST 111</span></td><td><span class="slot" onclick="openBubble('MTH 101')">MTH 101</span></td><td><span class="slot" onclick="openBubble('AATU-ARC 103')">AATU-ARC 103</span></td></tr>
-              <tr><td>Tue</td><td><span class="slot" onclick="openBubble('PHY 101')">PHY 101</span></td><td><span class="slot" onclick="openBubble('FAA 103')">FAA 103</span><br><span class="slot" onclick="openBubble('AATU ESM 103')">AATU ESM 103</span><br><span class="slot" onclick="openBubble('AATU-QTS 109')">AATU-QTS 109</span></td><td><span class="slot" onclick="openBubble('ARC 101')">ARC 101</span></td></tr>
-              <tr><td>Wed</td><td>—</td><td>—</td><td><span class="slot" onclick="openBubble('AATU-COM 101')">AATU-COM 101</span></td></tr>
+              <tr><td>Tue</td><td><span class="slot" onclick="openBubble('PHY 101')">PHY 101</span></td><td><span class="slot" onclick="openBubble('FAA 103')">FAA 103</span></td><td><span class="slot" onclick="openBubble('ARC 101')">ARC 101</span></td></tr>
+              <tr><td>Wed</td><td>—</td><td>—</td><td><span class="slot" onclick="openBubble('COM 101')">COM 101</span></td></tr>
               <tr><td>Thu</td><td><span class="slot" onclick="openBubble('FAA 121')">FAA 121</span></td><td>—</td><td>—</td></tr>
               <tr><td>Fri</td><td>—</td><td>—</td><td>—</td></tr>
             </tbody>
@@ -751,7 +936,7 @@ audio { width: 100%; height: 36px; }
         </div>
         <div class="card">
           <div class="card-title">Enter Scores</div>
-          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Enter your score (0–100) for each course. GPA updates automatically using AATU's 5-point scale.</p>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Enter your score (0–100) for each course. GPA updates automatically using AAT University's 5-point grading scale.</p>
           <table class="grade-table">
             <thead><tr><th>Course</th><th style="text-align:center;">Score</th><th style="text-align:center;">Grade</th><th style="text-align:center;">Points</th></tr></thead>
             <tbody id="gradeRows"></tbody>
@@ -821,16 +1006,34 @@ function animateSplash() {
   });
 
   // Grid — fade in gently
-  if(gridAlpha < 0.07) gridAlpha += 0.0004;
+  if(gridAlpha < 0.055) gridAlpha += 0.0003;
   sc.strokeStyle = `rgba(255,255,255,${gridAlpha})`; sc.lineWidth = 1;
   for(let x=0; x<sw; x+=GRID) { sc.beginPath(); sc.moveTo(x,0); sc.lineTo(x,sh); sc.stroke(); }
   for(let y=0; y<sh; y+=GRID) { sc.beginPath(); sc.moveTo(0,y); sc.lineTo(sw,y); sc.stroke(); }
 
   // Cross marks at grid intersections (sparse)
-  sc.strokeStyle = `rgba(255,255,255,${gridAlpha*1.5})`;
+  sc.strokeStyle = `rgba(255,255,255,${gridAlpha*2})`;
   for(let x=GRID*4; x<sw; x+=GRID*8) for(let y=GRID*4; y<sh; y+=GRID*8) {
     sc.beginPath(); sc.moveTo(x-5,y); sc.lineTo(x+5,y); sc.moveTo(x,y-5); sc.lineTo(x,y+5); sc.stroke();
   }
+
+  // Architectural sketch — arch + columns (bottom corners, faint)
+  const t = frame * 0.004;
+  const archAlpha = Math.min(0.1, (frame / 400) * 0.1);
+  sc.strokeStyle = `rgba(0,113,227,${archAlpha})`; sc.lineWidth = 1.5;
+  // Left column
+  sc.beginPath(); sc.moveTo(sw*0.12, sh*0.95); sc.lineTo(sw*0.12, sh*0.55);
+  sc.lineTo(sw*0.14, sh*0.55); sc.lineTo(sw*0.14, sh*0.95); sc.stroke();
+  // Right column
+  sc.beginPath(); sc.moveTo(sw*0.86, sh*0.95); sc.lineTo(sw*0.86, sh*0.55);
+  sc.lineTo(sw*0.88, sh*0.55); sc.lineTo(sw*0.88, sh*0.95); sc.stroke();
+  // Arch between columns
+  sc.beginPath();
+  sc.moveTo(sw*0.12, sh*0.55);
+  sc.quadraticCurveTo(sw*0.5, sh*0.1, sw*0.88, sh*0.55);
+  sc.stroke();
+  // Ground line
+  sc.beginPath(); sc.moveTo(sw*0.08, sh*0.95); sc.lineTo(sw*0.92, sh*0.95); sc.stroke();
 
   // Particles + connections
   pts.forEach(p => {
@@ -848,26 +1051,82 @@ function animateSplash() {
 }
 animateSplash();
 
-function startApp() {
-  // Soft chord
+function playChord(freqs, type='sine', vol=0.07, dur=2) {
   try {
     const a=new AudioContext();
-    [[261.6,0],[329.6,0.05],[392,0.1]].forEach(([f,d])=>{
+    freqs.forEach(([f,d])=>{
       const o=a.createOscillator(),g=a.createGain();
-      o.type='sine'; o.frequency.value=f;
+      o.type=type; o.frequency.value=f;
       g.gain.setValueAtTime(0,a.currentTime+d);
-      g.gain.linearRampToValueAtTime(0.08,a.currentTime+d+0.1);
-      g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d+1.8);
-      o.connect(g); g.connect(a.destination); o.start(a.currentTime+d); o.stop(a.currentTime+d+2);
+      g.gain.linearRampToValueAtTime(vol,a.currentTime+d+0.12);
+      g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d+dur);
+      o.connect(g); g.connect(a.destination); o.start(a.currentTime+d); o.stop(a.currentTime+d+dur+0.1);
     });
   } catch(e){}
+}
+
+function startApp() {
+  // Deep architectural resonance — low drone + bright overtone
+  playChord([[55,0],[110,0.02],[164.8,0.06],[220,0.1]],'sine',0.06,2.5);
+  playChord([[880,0.08]],'triangle',0.025,1.2);
   const s = document.getElementById('splash');
   s.style.opacity = '0'; splashAlive = false;
   setTimeout(() => {
     s.style.display='none';
-    document.getElementById('login').style.display='flex';
+    const loginEl = document.getElementById('login');
+    loginEl.style.display='flex';
+    startLoginCanvas();
     document.getElementById('pwInput').focus();
   }, 900);
+}
+
+/* Login page animated background */
+function startLoginCanvas() {
+  const lc = document.getElementById('login-canvas');
+  if(!lc) return;
+  const lx = lc.getContext('2d');
+  let lw, lh, lAlive=true;
+  function resizeL() { lw=lc.width=innerWidth; lh=lc.height=innerHeight; }
+  window.addEventListener('resize',resizeL); resizeL();
+
+  // Blueprint grid + arch lines
+  const lPts = Array.from({length:35},()=>({
+    x:Math.random()*lw, y:Math.random()*lh,
+    vx:(Math.random()-.5)*0.3, vy:(Math.random()-.5)*0.3,
+    r:Math.random()*1+0.3
+  }));
+  // Structural lines (like elevation drawings)
+  const archLines = [
+    {x1:0.1,y1:0.5,x2:0.9,y2:0.5},   // horizon
+    {x1:0.5,y1:0.1,x2:0.5,y2:0.9},   // vertical axis
+    {x1:0.2,y1:0.3,x2:0.8,y2:0.7},   // diagonal
+    {x1:0.2,y1:0.7,x2:0.8,y2:0.3},
+  ];
+
+  function animL() {
+    if(!lAlive) return;
+    lx.clearRect(0,0,lw,lh);
+    // Grid
+    lx.strokeStyle='rgba(255,255,255,0.03)'; lx.lineWidth=1;
+    for(let x=0;x<lw;x+=36){lx.beginPath();lx.moveTo(x,0);lx.lineTo(x,lh);lx.stroke();}
+    for(let y=0;y<lh;y+=36){lx.beginPath();lx.moveTo(0,y);lx.lineTo(lw,y);lx.stroke();}
+    // Arch structural lines
+    archLines.forEach(l=>{
+      lx.beginPath(); lx.moveTo(l.x1*lw,l.y1*lh); lx.lineTo(l.x2*lw,l.y2*lh);
+      lx.strokeStyle='rgba(0,113,227,0.06)'; lx.lineWidth=1; lx.stroke();
+    });
+    // Particles
+    lPts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>lw)p.vx*=-1; if(p.y<0||p.y>lh)p.vy*=-1;
+      lx.beginPath(); lx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      lx.fillStyle='rgba(255,255,255,0.3)'; lx.fill();
+    });
+    requestAnimationFrame(animL);
+  }
+  animL();
+  // Stop when login goes away
+  window._stopLoginCanvas = ()=>{ lAlive=false; };
 }
 
 /* ══════════════════════════════════════════════════
@@ -883,10 +1142,23 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 function checkPw() {
   if(document.getElementById('pwInput').value===PWD) {
+    // Unlocking sound — rising confirmation tone
+    playChord([[440,0],[554.4,0.08],[659.3,0.16]],'sine',0.055,1.4);
+    playChord([[1318.5,0.1]],'triangle',0.018,0.8);
     sessionStorage.setItem('arch_in','1');
-    document.getElementById('login').style.display='none';
-    showApp();
-  } else { document.getElementById('loginErr').textContent='Access denied.'; document.getElementById('pwInput').value=''; }
+    if(window._stopLoginCanvas) window._stopLoginCanvas();
+    setTimeout(()=>{
+      document.getElementById('login').style.display='none';
+      showApp();
+    }, 280);
+  } else {
+    // Error sound — low thud
+    playChord([[120,0],[90,0.05]],'sawtooth',0.04,0.4);
+    document.getElementById('loginErr').textContent='Access denied.';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').style.borderColor='rgba(255,59,48,0.6)';
+    setTimeout(()=>document.getElementById('pwInput').style.borderColor='',800);
+  }
 }
 function logout() { sessionStorage.removeItem('arch_in'); location.reload(); }
 
@@ -901,7 +1173,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 /* ══════════════════════════════════════════════════
    CONSTANTS
 ══════════════════════════════════════════════════ */
-const COURSES = ["GST 111","MTH 101","AATU-ARC 103","PHY 101","FAA 103","AATU ESM 103","AATU-QTS 109","ARC 101","AATU-COM 101","FAA 121"];
+const COURSES = ["GST 111","MTH 101","AATU-ARC 103","PHY 101","FAA 103","ARC 101","COM 101","FAA 121"];
 const COURSE_COLORS = ['#2a5fd4','#c47d2e','#2d7a4f','#9b2c2c','#6b46c1','#2c7a7b','#b7791f','#2b6cb0','#276749','#c05621'];
 const todayISO = () => new Date().toISOString().split('T')[0];
 
@@ -1343,7 +1615,7 @@ function score2Grade(s) {
   if(s>=40) return {letter:'E',points:1.0};
   return {letter:'F',points:0.0};
 }
-const CREDIT_UNITS = { 'GST 111':2,'MTH 101':3,'AATU-ARC 103':3,'PHY 101':3,'FAA 103':2,'AATU ESM 103':2,'AATU-QTS 109':2,'ARC 101':3,'AATU-COM 101':2,'FAA 121':2 };
+const CREDIT_UNITS = { 'GST 111':2,'MTH 101':3,'AATU-ARC 103':3,'PHY 101':3,'FAA 103':2,'ARC 101':3,'COM 101':2,'FAA 121':2 };
 
 function buildGradeRows() {
   const scores=JSON.parse(localStorage.getItem('arch_grades')||'{}');
