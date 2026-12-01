@@ -1166,7 +1166,7 @@ function logout() { sessionStorage.removeItem('arch_in'); location.reload(); }
    SUPABASE
 ══════════════════════════════════════════════════ */
 const SUPABASE_URL = 'https://uenobcxvntjgnybxbmyt.supabase.co';
-// ⚠️  REPLACE THIS: go to Supabase → Project Settings → API → copy the anon/public key (starts with eyJ)
+//sb_secret_w_8FiwLAcHZYd7OBtG75ug_pR8RWKUy
 const SUPABASE_KEY = 'PASTE_YOUR_ANON_KEY_HERE';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
