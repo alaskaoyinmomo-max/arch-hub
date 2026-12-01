@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Arch-Hub | Maintain</title>
+<title>Maintain OS | Maintain</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -658,7 +658,7 @@ audio { width: 100%; height: 36px; }
   </div>
 
   <div class="splash-inner">
-    <div class="splash-arch-label">100 Level · 2024/2025 Academic Session</div>
+    <div class="splash-arch-label">100 Level · 2025/2026 Academic Session</div>
     <h1 class="splash-name">
       ARCH‑HUB
       <span class="splash-name-accent">Faculty of Architecture &amp; Environmental Sciences</span>
@@ -713,7 +713,7 @@ audio { width: 100%; height: 36px; }
       <h2>Welcome back, Maintain.</h2>
       <p>Enter your clearance code to access the hub.</p>
       <input type="password" id="pwInput" placeholder="· · · · · · · ·" onkeypress="if(event.key==='Enter')checkPw()">
-      <button onclick="checkPw()">Enter Arch-Hub</button>
+      <button onclick="checkPw()">Enter Maintain OS</button>
       <div id="loginErr"></div>
     </div>
     <div class="login-bottom">AAT University · FAES · Department of Architecture</div>
@@ -1480,7 +1480,7 @@ async function uploadFile(file, course, type) {
   if(!course) return toast('Select a course first.');
   toast('Uploading…');
   const ext=file.name.split('.').pop(), fname=`${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`, fpath=`${course}/${type}/${fname}`;
-  const {error:se}=await db.storage.from('arch-hub-files').upload(fpath,file);
+  const {error:se}=await db.storage.from('Maintain OS-files').upload(fpath,file);
   if(se) return toast('Storage error: '+se.message);
   const {error:de}=await db.from('uploaded_files').insert([{course,file_name:file.name,file_type:type,storage_path:fpath}]);
   if(de) return toast('DB error: '+de.message);
@@ -1492,7 +1492,7 @@ async function loadFiles() {
   const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','file').order('created_at',{ascending:false});
   if(error||!data?.length) { list.innerHTML=''; return; }
   list.innerHTML=data.map(f=>{
-    const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(f.storage_path);
+    const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(f.storage_path);
     const url=ud?.publicUrl||'#';
     return `<div class="file-card">
       <div class="file-icon">${f.file_name.includes('.pdf')?'📄':'🖼️'}</div>
@@ -1508,7 +1508,7 @@ async function loadFiles() {
 
 async function delFile(id,path) {
   if(!confirm('Delete?')) return;
-  await db.storage.from('arch-hub-files').remove([path]);
+  await db.storage.from('Maintain OS-files').remove([path]);
   await db.from('uploaded_files').delete().match({id});
   loadFiles(); loadMemos();
 }
@@ -1567,7 +1567,7 @@ async function loadMemos() {
   const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','memo').order('created_at',{ascending:false});
   if(error||!data?.length) { list.innerHTML=''; return; }
   list.innerHTML=data.map(m=>{
-    const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(m.storage_path);
+    const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(m.storage_path);
     const url=ud?.publicUrl||'#';
     return `<div class="memo-card">
       <div class="memo-header">
@@ -1590,14 +1590,14 @@ async function exportNlm() {
   toast('Compiling…');
   const {data:notes}=await db.from('notes').select('*').order('created_at');
   const {data:files}=await db.from('uploaded_files').select('*').order('created_at');
-  let txt="MAINTAIN'S ARCH-HUB — STUDY EXPORT\n"+"=".repeat(40)+"\n\n";
+  let txt="MAINTAIN'S Maintain OS — STUDY EXPORT\n"+"=".repeat(40)+"\n\n";
   COURSES.forEach(c=>{
     const cn=notes?.filter(n=>n.course===c)||[], cf=files?.filter(f=>f.course===c&&f.file_type==='file')||[], cm=files?.filter(f=>f.course===c&&f.file_type==='memo')||[];
     if(!cn.length&&!cf.length&&!cm.length) return;
     txt+=`\n## ${c}\n`+"-".repeat(30)+"\n";
     cn.forEach(n=>txt+=`[${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`);
-    cf.forEach(f=>{ const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(f.storage_path); txt+=`FILE: ${f.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
-    cm.forEach(m=>{ const {data:ud}=db.storage.from('arch-hub-files').getPublicUrl(m.storage_path); txt+=`AUDIO: ${m.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+    cf.forEach(f=>{ const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(f.storage_path); txt+=`FILE: ${f.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+    cm.forEach(m=>{ const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(m.storage_path); txt+=`AUDIO: ${m.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
   });
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
   a.download='Maintain_ArchHub_Export.txt'; a.click(); toast('Export ready ✓');
