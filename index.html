@@ -1166,7 +1166,8 @@ function logout() { sessionStorage.removeItem('arch_in'); location.reload(); }
    SUPABASE
 ══════════════════════════════════════════════════ */
 const SUPABASE_URL = 'https://uenobcxvntjgnybxbmyt.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_xF-YbxWmuIktTKeSIx-HlQ_zLH0I0C5';
+// ⚠️  REPLACE THIS: go to Supabase → Project Settings → API → copy the anon/public key (starts with eyJ)
+const SUPABASE_KEY = 'PASTE_YOUR_ANON_KEY_HERE';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1479,12 +1480,33 @@ async function importNlm() {
 async function uploadFile(file, course, type) {
   if(!course) return toast('Select a course first.');
   toast('Uploading…');
-  const ext=file.name.split('.').pop(), fname=`${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`, fpath=`${course}/${type}/${fname}`;
-  const {error:se}=await db.storage.from('Maintain OS-files').upload(fpath,file);
-  if(se) return toast('Storage error: '+se.message);
-  const {error:de}=await db.from('uploaded_files').insert([{course,file_name:file.name,file_type:type,storage_path:fpath}]);
-  if(de) return toast('DB error: '+de.message);
-  toast('Uploaded ✓'); if(type==='file') loadFiles(); else loadMemos();
+
+  // Flat filename — no subfolders, no spaces. Supabase reads first segment as bucket otherwise.
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  const safeName = `${type}_${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+
+  console.log('[datum] uploading →', safeName, '| bucket: datumfiles | size:', file.size, '| mime:', file.type);
+
+  const { data: upData, error: se } = await db.storage
+    .from('datumfiles')
+    .upload(safeName, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || 'application/octet-stream'
+    });
+
+  if (se) { console.error('[datum] storage error:', se); return toast('Upload failed: ' + se.message); }
+  console.log('[datum] storage ok:', upData);
+
+  const { error: de } = await db.from('uploaded_files').insert([{
+    course, file_name: file.name, file_type: type, storage_path: safeName
+  }]);
+
+  if (de) { console.error('[datum] db error:', de); return toast('DB error: ' + de.message); }
+
+  toast('Uploaded ✓');
+  if (type === 'file') loadFiles();
+  if (type === 'memo') loadMemos();
 }
 
 async function loadFiles() {
@@ -1492,7 +1514,7 @@ async function loadFiles() {
   const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','file').order('created_at',{ascending:false});
   if(error||!data?.length) { list.innerHTML=''; return; }
   list.innerHTML=data.map(f=>{
-    const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(f.storage_path);
+    const {data:ud}=db.storage.from('datumfiles').getPublicUrl(f.storage_path);
     const url=ud?.publicUrl||'#';
     return `<div class="file-card">
       <div class="file-icon">${f.file_name.includes('.pdf')?'📄':'🖼️'}</div>
@@ -1508,7 +1530,7 @@ async function loadFiles() {
 
 async function delFile(id,path) {
   if(!confirm('Delete?')) return;
-  await db.storage.from('Maintain OS-files').remove([path]);
+  await db.storage.from('datumfiles').remove([path]);
   await db.from('uploaded_files').delete().match({id});
   loadFiles(); loadMemos();
 }
@@ -1567,7 +1589,7 @@ async function loadMemos() {
   const {data,error}=await db.from('uploaded_files').select('*').eq('file_type','memo').order('created_at',{ascending:false});
   if(error||!data?.length) { list.innerHTML=''; return; }
   list.innerHTML=data.map(m=>{
-    const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(m.storage_path);
+    const {data:ud}=db.storage.from('datumfiles').getPublicUrl(m.storage_path);
     const url=ud?.publicUrl||'#';
     return `<div class="memo-card">
       <div class="memo-header">
@@ -1596,8 +1618,8 @@ async function exportNlm() {
     if(!cn.length&&!cf.length&&!cm.length) return;
     txt+=`\n## ${c}\n`+"-".repeat(30)+"\n";
     cn.forEach(n=>txt+=`[${new Date(n.created_at).toLocaleDateString()}]\n${n.content}\n\n`);
-    cf.forEach(f=>{ const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(f.storage_path); txt+=`FILE: ${f.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
-    cm.forEach(m=>{ const {data:ud}=db.storage.from('Maintain OS-files').getPublicUrl(m.storage_path); txt+=`AUDIO: ${m.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+    cf.forEach(f=>{ const {data:ud}=db.storage.from('datumfiles').getPublicUrl(f.storage_path); txt+=`FILE: ${f.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
+    cm.forEach(m=>{ const {data:ud}=db.storage.from('datumfiles').getPublicUrl(m.storage_path); txt+=`AUDIO: ${m.file_name}\n${ud?.publicUrl||'N/A'}\n\n`; });
   });
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
   a.download='Maintain_ArchHub_Export.txt'; a.click(); toast('Export ready ✓');
