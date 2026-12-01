@@ -886,7 +886,7 @@ audio { width: 100%; height: 36px; }
         <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
           <div class="upload-icon">📁</div>
           <div class="upload-label">Drop files here or click to browse</div>
-          <div class="upload-hint">PDFs, images — stored to Supabase</div>
+          <div class="upload-hint">PDFs, images — stored to </div>
         </div>
         <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display:none">
         <div class="file-grid" id="fileList"></div>
@@ -1163,11 +1163,11 @@ function checkPw() {
 function logout() { sessionStorage.removeItem('arch_in'); location.reload(); }
 
 /* ══════════════════════════════════════════════════
-   SUPABASE
+   
 ══════════════════════════════════════════════════ */
-const SUPABASE_URL = 'https://uenobcxvntjgnybxbmyt.supabase.co';
+const _URL = 'https://uenobcxvntjgnybxbmyt..co';
 //sb_secret_w_8FiwLAcHZYd7OBtG75ug_pR8RWKUy
-const SUPABASE_KEY = 'PASTE_YOUR_ANON_KEY_HERE';
+const SUPABASE_KEY = 'sb_publishable_xF-YbxWmuIktTKeSIx-HlQ_zLH0I0C5';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
