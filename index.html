@@ -327,20 +327,22 @@ main { max-width: 1080px; margin: 0 auto; padding: 36px 40px 80px; }
 .studio-progress-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
 
 /* ─── GPA TRACKER ──────────────────────────────── */
-.gpa-display { text-align: center; padding: 24px 0; }
-.gpa-number { font-size: 4rem; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
-.gpa-label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.gpa-display { text-align: center; padding: 28px 0 20px; }
+.gpa-number { font-size: 5rem; font-weight: 700; letter-spacing: -0.06em; line-height: 1; background: linear-gradient(135deg, var(--text) 0%, var(--muted) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.gpa-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; letter-spacing: 0.03em; }
 .grade-table { width: 100%; border-collapse: collapse; }
-.grade-table th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--muted); padding: 0 12px 10px; }
-.grade-table td { padding: 10px 12px; border-top: 1px solid var(--border); font-size: 0.875rem; }
-.grade-input { width: 60px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 0.85rem; text-align: center; }
-.grade-input:focus { outline: none; border-color: var(--accent); }
+.grade-table th { text-align: left; font-size: 0.72rem; font-weight: 500; color: var(--muted); padding: 0 12px 12px; letter-spacing: 0.02em; }
+.grade-table td { padding: 11px 12px; border-top: 1px solid var(--border2); font-size: 0.84rem; }
+.grade-input { width: 64px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface3); color: var(--text); font-family: var(--mono); font-size: 0.85rem; text-align: center; transition: 0.2s; }
+.grade-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,113,227,0.1); }
 .grade-letter { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; }
 
 /* ─── NOTES & MEDIA ────────────────────────────── */
-.recorder-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; }
-.rec-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
-.rec-btn.recording { animation: pulse 1.5s infinite; }
+.recorder-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; background: var(--surface3); border: 1px solid var(--border2); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.rec-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; box-shadow: 0 2px 8px rgba(255,59,48,0.3); }
+.rec-btn:hover { transform: scale(1.06); }
+.rec-btn.recording { animation: recPulse 1.5s infinite; }
+@keyframes recPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0.4);} 50%{box-shadow:0 0 0 10px rgba(255,59,48,0);} }
 .rec-status { font-weight: 500; font-size: 0.875rem; }
 .rec-timer { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
 
@@ -434,8 +436,13 @@ body.dark #toast { background: rgba(255,255,255,0.15); }
 .sec-hint { font-size: 0.78rem; color: var(--muted); }
 
 /* ─── EMPTY STATE ──────────────────────────────── */
-.empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 0.875rem; }
-.empty-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+.empty { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
+.empty-icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.35; display: block; }
+
+/* ─── SECTION HEADER ───────────────────────────── */
+.sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.sec-title { font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; }
+.sec-hint { font-size: 0.75rem; color: var(--muted); }
 
 /* ─── MODAL / DIALOG ───────────────────────────── */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -451,11 +458,51 @@ body.dark #toast { background: rgba(255,255,255,0.15); }
   background-size: 24px 24px;
 }
 
+/* ─── POLISH LAYER ──────────────────────────────── */
+/* Selection color */
+::selection { background: rgba(0,113,227,0.18); }
+
+/* Scrollbar — minimal */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Links in notes */
+.note-body a { color: var(--accent); text-decoration: none; }
+
+/* Phase badges sharper */
+.studio-phase { letter-spacing: 0.04em; }
+
+/* NLM step label */
+.nlm-step { font-size: 0.65rem; letter-spacing: 0.12em; color: var(--accent); font-weight: 600; margin-bottom: 10px; text-transform: uppercase; }
+
+/* Milestone pill refined */
+.ms-pill { font-size: 0.6rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ms-pill.exam { background: rgba(255,59,48,0.1); color: var(--danger); }
+.ms-pill.assignment { background: rgba(255,149,0,0.1); color: var(--warning); }
+
+/* Donut legend */
+.legend-item { gap: 9px; }
+.legend-name { font-size: 0.8rem; }
+.legend-val { font-size: 0.72rem; font-family: var(--mono); }
+
+/* GPA class badge */
+#gpaClass { display: inline-block; background: rgba(0,113,227,0.08); color: var(--accent); font-size: 0.75rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin-top: 10px; letter-spacing: 0.02em; }
+
+/* Audio element styling */
+audio { accent-color: var(--accent); }
+
+/* Focus rings */
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
 /* ─── AUDIO MEMO ───────────────────────────────── */
 .memo-card {
-  background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 14px; margin-bottom: 10px;
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 16px; margin-bottom: 10px;
+  transition: background 0.15s;
 }
+.memo-card:hover { background: var(--border2); }
 .memo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .memo-course-label { font-size: 0.75rem; font-weight: 700; color: var(--accent); font-family: var(--mono); }
 .memo-date-label { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
@@ -468,7 +515,7 @@ audio { width: 100%; height: 36px; }
 <div id="splash" onclick="startApp()">
   <canvas id="splash-canvas"></canvas>
   <div class="splash-inner">
-    <div class="splash-eyebrow">AbdulRasaq Abubakar Toyin University</div>
+    <div class="splash-eyebrow">Abubakar Tafawa Balewa University of Technology</div>
     <h1 class="splash-name">Arch-Hub</h1>
     <span class="splash-line"></span>
     <div class="splash-sub">Your personal academic operating system</div>
